@@ -49,7 +49,9 @@ fn each_good_example_is_accepted_and_each_bad_one_is_one_repair_from_it() {
     });
     repair("receipt", &|v| v["state"] = json!("running"));
     repair("result", &|v| v["execution"] = json!("completed"));
-    repair("outcome", &|v| v["review"]["tip"] = json!("abc"));
+    repair("outcome", &|v| {
+        v["review"]["tip"] = json!("2222222222222222222222222222222222222222")
+    });
 }
 
 #[test]
@@ -122,5 +124,26 @@ fn an_outcome_has_a_landed_commit_or_the_reason_it_never_landed() {
     for field in ["verdict", "base", "tip"] {
         let value = changed("outcome", |v| remove(v, "/review", field));
         assert!(!accepts("outcome", &value), "{field}");
+    }
+}
+
+#[test]
+fn outcome_values_are_the_closed_sets_and_full_commit_ids() {
+    let refused = |edit: &dyn Fn(&mut Value)| {
+        let value = changed("outcome", edit);
+        assert!(!accepts("outcome", &value), "{value}");
+    };
+    refused(&|v| v["review"]["verdict"] = json!("MAYBE"));
+    refused(&|v| v["check"] = json!("yellow"));
+    // No abbreviation and no ref name: each names one exact commit.
+    refused(&|v| v["review"]["base"] = json!("1111111"));
+    refused(&|v| v["review"]["tip"] = json!("main"));
+    refused(&|v| v["landed_commit"] = json!("3333333"));
+
+    for (pointer, value) in [("/review/verdict", "FIX"), ("/check", "red")] {
+        let other = changed("outcome", |v| {
+            *v.pointer_mut(pointer).unwrap() = json!(value)
+        });
+        assert!(accepts("outcome", &other), "{pointer}");
     }
 }
