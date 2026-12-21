@@ -50,24 +50,44 @@ impl Report {
 ///
 /// An error means the check could not be made (no such directory, an unreadable file, an
 /// entry no rule covers, nothing to check), which is not the same as a failed rule. Every
-/// file is searched for secrets first; one that holds some is a failure even when the
-/// other rules cannot be judged.
+/// file is searched for secrets first; a failure among them that the report keeps stands
+/// even when the other rules cannot be judged. No name of a secret shape is repeated,
+/// neither in a rule nor in an error.
 pub fn check_family_dir(dir: &Path, letter: Option<&str>) -> Result<Report> {
+    match judge(dir, letter) {
+        Ok(mut results) => {
+            for result in &mut results {
+                result.rule = secrets::redacted(&result.rule)?;
+            }
+            Ok(Report::new(results))
+        }
+        Err(err) => bail!("{}", secrets::redacted(&format!("{err:#}"))?),
+    }
+}
+
+fn judge(dir: &Path, letter: Option<&str>) -> Result<Vec<RuleResult>> {
     let names = entry_names(dir)?;
     let mut results = secrets::check(dir, &names)?;
-    let leaked = results.iter().any(|r| !r.pass);
-    match check_entries(dir, &names) {
-        Ok(rules) => results.extend(rules),
-        Err(_) if leaked => {}
-        Err(err) => return Err(err),
-    }
+    let unjudged = match check_entries(dir, &names) {
+        Ok(rules) => {
+            results.extend(rules);
+            None
+        }
+        Err(err) => Some(err),
+    };
     if let Some(letter) = letter {
         results.retain(|r| r.letter == letter);
+    }
+    // Only a failure that is still in the report may stand for rules that did not run.
+    if let Some(err) = unjudged
+        && results.iter().all(|r| r.pass)
+    {
+        return Err(err);
     }
     if results.is_empty() {
         bail!("nothing to check in {}", dir.display());
     }
-    Ok(Report::new(results))
+    Ok(results)
 }
 
 /// The rules of each covered entry.

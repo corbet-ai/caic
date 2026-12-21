@@ -35,7 +35,7 @@ const HIDDEN: &str = "<secret-shaped name>";
 /// For each entry of `dir`: one passing rule, or one failing rule per file that holds a
 /// secret shape in its content or its name.
 pub(crate) fn check(dir: &Path, names: &[String]) -> Result<Vec<RuleResult>> {
-    let shapes = RegexSet::new(SHAPES).context("the secret shapes do not compile")?;
+    let shapes = shapes()?;
     let mut results = Vec::new();
     for name in names {
         let letter = if name == zones::DIR { "caiz" } else { "cai" };
@@ -58,6 +58,18 @@ pub(crate) fn check(dir: &Path, names: &[String]) -> Result<Vec<RuleResult>> {
     Ok(results)
 }
 
+/// `text`, a rule name or an error message, with every path component of a secret shape
+/// left out: nothing that is printed may repeat such a name.
+pub(crate) fn redacted(text: &str) -> Result<String> {
+    let shapes = shapes()?;
+    let parts: Vec<String> = text.split('/').map(|part| shown(&shapes, part)).collect();
+    Ok(parts.join("/"))
+}
+
+fn shapes() -> Result<RegexSet> {
+    RegexSet::new(SHAPES).context("the secret shapes do not compile")
+}
+
 /// `name` as a report may repeat it.
 fn shown(shapes: &RegexSet, name: &str) -> String {
     if shapes.is_match(name.as_bytes()) {
@@ -67,14 +79,19 @@ fn shown(shapes: &RegexSet, name: &str) -> String {
     }
 }
 
-/// Collect the files at and under `path` that hold a shape, under the names to report.
+/// Collect what at and under `path` holds a shape, in its name (a directory too) or, for a
+/// file, in its content, under the names to report.
 fn search(shapes: &RegexSet, path: &Path, as_shown: &str, found: &mut Vec<String>) -> Result<()> {
     let context = || format!("cannot read {as_shown}");
     // A link could lead out of the family: it is neither followed nor passed.
     let kind = std::fs::symlink_metadata(path)
         .with_context(context)?
         .file_type();
+    let named = as_shown.ends_with(HIDDEN);
     if kind.is_dir() {
+        if named {
+            found.push(as_shown.to_owned());
+        }
         for name in entry_names(path)? {
             let below = format!("{as_shown}/{}", shown(shapes, &name));
             search(shapes, &path.join(&name), &below, found)?;
@@ -84,7 +101,7 @@ fn search(shapes: &RegexSet, path: &Path, as_shown: &str, found: &mut Vec<String
     if !kind.is_file() {
         bail!("no rule covers {as_shown}: not a plain file");
     }
-    if as_shown.ends_with(HIDDEN) || shapes.is_match(&std::fs::read(path).with_context(context)?) {
+    if named || shapes.is_match(&std::fs::read(path).with_context(context)?) {
         found.push(as_shown.to_owned());
     }
     Ok(())

@@ -95,6 +95,71 @@ fn a_secret_in_any_file_fails_and_is_not_repeated() {
     }
 }
 
+#[test]
+fn a_secret_the_letter_filters_out_does_not_excuse_rules_that_did_not_run() {
+    let (dir, _) = copy_of_fixtures();
+    std::fs::write(dir.path().join("notes"), token()).unwrap();
+    std::fs::write(dir.path().join("zones").join("public.toml"), "garbage [").unwrap();
+    std::fs::write(dir.path().join("zones").join("readme"), "no rule").unwrap();
+    let family = dir.path().to_str().unwrap();
+    let only = |letter| {
+        caic(&[
+            "check",
+            "--family-dir",
+            family,
+            "--letter",
+            letter,
+            "--json",
+        ])
+    };
+    let out = only("caiz");
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    // The finding is kept by its own letter, so it stands.
+    let out = only("cai");
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert_eq!(failed_rules(&out), ["cai secrets/notes"]);
+}
+
+#[test]
+fn a_name_of_a_secret_shape_is_a_finding_and_is_printed_nowhere() {
+    // Directories, empty or holding a clean file, and a zone file named like a token.
+    for (at, file) in [
+        ("", None),
+        ("work-contract", None),
+        ("", Some("clean")),
+        ("work-contract", Some("clean")),
+        ("zones", Some("")),
+    ] {
+        let (dir, _) = copy_of_fixtures();
+        let parent = dir.path().join(at);
+        match file {
+            Some("") => {
+                std::fs::write(parent.join(format!("{}.toml", token())), "label = 1").unwrap();
+            }
+            file => {
+                std::fs::create_dir(parent.join(token())).unwrap();
+                if let Some(file) = file {
+                    std::fs::write(parent.join(token()).join(file), "nothing").unwrap();
+                }
+            }
+        }
+        let family = dir.path().to_str().unwrap();
+        for args in [&["--json"][..], &[], &["--letter=cai"], &["--letter=caiz"]] {
+            let mut all = vec!["check", "--family-dir", family];
+            all.extend(args);
+            let out = caic(&all);
+            for stream in [&out.stdout, &out.stderr] {
+                let printed = String::from_utf8_lossy(stream);
+                assert!(!printed.contains(&token()), "{at} {file:?}: {printed}");
+            }
+            if args == ["--json"] {
+                assert_eq!(out.status.code(), Some(1), "{at} {file:?}: {out:?}");
+                assert!(!failed_rules(&out).is_empty());
+            }
+        }
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn a_link_is_neither_followed_nor_passed() {

@@ -37,9 +37,10 @@ Every file under `DIR` is searched first, also one no other rule covers, for
 private keys, the token forms of GitHub, GitLab, Slack, AWS, Google, Stripe and
 `sk-` API keys, signed tokens, bearer headers and passwords inside an address.
 A secret of another shape is not found. An entry of `DIR` passes as one rule
-`secrets/<entry>`; each file that holds a shape fails as `secrets/<file>`, and a
-name that has a shape itself is not printed. A symbolic link is neither followed
-nor passed.
+`secrets/<entry>`; each file that holds a shape fails as `secrets/<file>`. A
+name of a shape, of a file or a directory, is a finding itself and is printed
+nowhere, neither in a rule nor in an error. A symbolic link is neither followed
+nor passed. Text in UTF-16, compressed or otherwise encoded is not searched.
 
 This repository's own set is `fixtures/`:
 
@@ -57,7 +58,8 @@ caic check --family-dir fixtures --json
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,
 `pass`). A report and an error message name files and rules, never what a file
 contains. `--letter` keeps the rules of one letter: `caiz` for the zones; the
-work contract counts as `cai`.
+work contract counts as `cai`, and so does a secret outside `zones/`: a letter
+also narrows the secret findings.
 
 The schemas are built into the program. It reads the files it is given and
 nothing else, and needs no network.
