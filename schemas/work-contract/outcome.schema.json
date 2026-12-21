@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corbet.ch/schemas/cai/work-contract/outcome.schema.json",
+  "title": "Outcome (cida to cai, one per attempt)",
+  "type": "object",
+  "required": ["version", "request_id"],
+  "properties": {
+    "version": { "const": 1 },
+    "request_id": { "type": "string", "minLength": 1 },
+    "review": {
+      "type": "object",
+      "required": ["verdict", "base", "tip"],
+      "properties": {
+        "verdict": { "type": "string", "minLength": 1 },
+        "base": { "type": "string", "minLength": 1 },
+        "tip": { "type": "string", "minLength": 1 }
+      }
+    },
+    "check": { "type": "string", "minLength": 1 },
+    "landed_commit": { "type": "string", "minLength": 1 },
+    "not_landed_reason": { "type": "string", "minLength": 1 }
+  },
+  "oneOf": [
+    { "required": ["landed_commit"] },
+    { "required": ["not_landed_reason"] }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corbet.ch/schemas/cai/work-contract/receipt.schema.json",
+  "title": "Receipt (cai to cida)",
+  "type": "object",
+  "required": ["version", "request_id", "job_id", "state"],
+  "properties": {
+    "version": { "const": 1 },
+    "request_id": { "type": "string", "minLength": 1 },
+    "job_id": { "type": "string", "minLength": 1 },
+    "state": { "enum": ["queued", "running"] }
+  }
+}

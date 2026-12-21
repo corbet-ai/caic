@@ -1,0 +1,126 @@
+//! The contract's rules, one by one: each refusal below differs from an accepted example in
+//! exactly the named point.
+
+use caic::work_contract::{SCHEMAS, validator};
+use serde_json::{Value, json};
+
+fn read(message: &str, side: &str) -> Value {
+    let path = format!(
+        "{}/fixtures/work-contract/{message}.{side}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    serde_json::from_str(&std::fs::read_to_string(&path).expect("example is readable"))
+        .expect("example is JSON")
+}
+
+fn accepts(message: &str, value: &Value) -> bool {
+    let (_, schema) = SCHEMAS
+        .iter()
+        .find(|(name, _)| *name == message)
+        .expect("known message");
+    validator(schema).unwrap().is_valid(value)
+}
+
+/// The good example with `edit` applied to it.
+fn changed(message: &str, edit: impl FnOnce(&mut Value)) -> Value {
+    let mut value = read(message, "good");
+    edit(&mut value);
+    value
+}
+
+fn remove(value: &mut Value, pointer: &str, field: &str) {
+    let object = value.pointer_mut(pointer).unwrap().as_object_mut().unwrap();
+    assert!(object.remove(field).is_some(), "{field} was not there");
+}
+
+#[test]
+fn each_good_example_is_accepted_and_each_bad_one_is_one_repair_from_it() {
+    for (message, _) in SCHEMAS {
+        assert!(accepts(message, &read(message, "good")), "{message} good");
+        assert!(!accepts(message, &read(message, "bad")), "{message} bad");
+    }
+    let repair = |message: &str, edit: &dyn Fn(&mut Value)| {
+        let mut value = read(message, "bad");
+        edit(&mut value);
+        assert!(accepts(message, &value), "{message}: {value}");
+    };
+    repair("job-request", &|v| {
+        v["deadline"] = json!("2027-01-01T12:00:00Z")
+    });
+    repair("receipt", &|v| v["state"] = json!("running"));
+    repair("result", &|v| v["execution"] = json!("completed"));
+    repair("outcome", &|v| v["review"]["tip"] = json!("abc"));
+}
+
+#[test]
+fn unknown_fields_are_accepted_and_unknown_versions_refused() {
+    for (message, _) in SCHEMAS {
+        let extra = changed(message, |v| v["x_later"] = json!({"a": 1}));
+        assert!(accepts(message, &extra), "{message}");
+        let later = changed(message, |v| v["version"] = json!(2));
+        assert!(!accepts(message, &later), "{message}");
+        let none = changed(message, |v| remove(v, "", "version"));
+        assert!(!accepts(message, &none), "{message}");
+    }
+}
+
+#[test]
+fn job_request_rules() {
+    let refused = |edit: &dyn Fn(&mut Value)| {
+        let value = changed("job-request", edit);
+        assert!(!accepts("job-request", &value), "{value}");
+    };
+    refused(&|v| v["zone"] = json!("secret"));
+    refused(&|v| v["step"] = json!("land"));
+    refused(&|v| v["wait"] = json!("whenever"));
+    refused(&|v| v["deadline"] = json!("tomorrow"));
+    refused(&|v| v["request_id"] = json!(""));
+    refused(&|v| v["brief"]["sha256"] = json!("abc"));
+    // A build has no tip yet; a review is of an exact one.
+    refused(&|v| v["workspace"]["tip"] = json!("abc"));
+    refused(&|v| v["step"] = json!("review"));
+
+    let review = changed("job-request", |v| {
+        v["step"] = json!("review");
+        v["workspace"]["tip"] = json!("abc");
+    });
+    assert!(accepts("job-request", &review));
+    let no_wait_for_quota = changed("job-request", |v| {
+        v["wait"] = json!("now-any-tier");
+        remove(v, "", "deadline");
+    });
+    assert!(accepts("job-request", &no_wait_for_quota));
+}
+
+#[test]
+fn a_completed_result_says_what_ran() {
+    for field in ["maker", "model", "session_id", "output", "usage"] {
+        let value = changed("result", |v| remove(v, "", field));
+        assert!(!accepts("result", &value), "{field}");
+    }
+    let no_offer = json!({
+        "version": 1, "request_id": "r", "job_id": "j",
+        "execution": "no_offer", "failure_class": "none"
+    });
+    assert!(accepts("result", &no_offer));
+    let quota = changed("result", |v| {
+        v["execution"] = json!("failed");
+        v["failure_class"] = json!("quota");
+        v["retry_after"] = json!("2027-01-01T12:00:00Z");
+    });
+    assert!(accepts("result", &quota));
+}
+
+#[test]
+fn an_outcome_has_a_landed_commit_or_the_reason_it_never_landed() {
+    let neither = changed("outcome", |v| remove(v, "", "landed_commit"));
+    assert!(!accepts("outcome", &neither));
+    let both = changed("outcome", |v| v["not_landed_reason"] = json!("conflict"));
+    assert!(!accepts("outcome", &both));
+    let never = json!({"version": 1, "request_id": "r", "not_landed_reason": "build failed"});
+    assert!(accepts("outcome", &never));
+    for field in ["verdict", "base", "tip"] {
+        let value = changed("outcome", |v| remove(v, "/review", field));
+        assert!(!accepts("outcome", &value), "{field}");
+    }
+}

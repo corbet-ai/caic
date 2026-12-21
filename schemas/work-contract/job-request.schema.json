@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corbet.ch/schemas/cai/work-contract/job-request.schema.json",
+  "title": "Job request (cida to cai)",
+  "type": "object",
+  "required": [
+    "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind", "tier",
+    "wait", "zone", "exclude_makers", "exclude_sessions", "price_limit", "brief", "workspace"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "request_id": { "type": "string", "minLength": 1 },
+    "order_id": { "type": "string", "minLength": 1 },
+    "slice_id": { "type": "string", "minLength": 1 },
+    "item_id": { "type": "string", "minLength": 1 },
+    "step": { "enum": ["build", "review", "plan"] },
+    "kind": { "type": "string" },
+    "tier": { "type": "string" },
+    "wait": { "enum": ["now-any-tier", "this-tier-wait", "deadline-then-upgrade"] },
+    "deadline": { "type": "string", "format": "date-time" },
+    "zone": { "enum": ["public", "private", "confidential"] },
+    "exclude_makers": { "type": "array", "items": { "type": "string" } },
+    "exclude_sessions": { "type": "array", "items": { "type": "string" } },
+    "price_limit": { "description": "A decimal and a currency; the wire shape is not defined yet." },
+    "brief": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "required": ["path", "base", "tip"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "base": { "type": "string", "minLength": 1 },
+        "tip": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "required": ["wait"], "properties": { "wait": { "const": "deadline-then-upgrade" } } },
+      "then": { "required": ["deadline"] }
+    },
+    {
+      "if": { "required": ["step"], "properties": { "step": { "const": "build" } } },
+      "then": { "properties": { "workspace": { "properties": { "tip": { "const": "" } } } } }
+    },
+    {
+      "if": { "required": ["step"], "properties": { "step": { "const": "review" } } },
+      "then": { "properties": { "workspace": { "properties": { "tip": { "minLength": 1 } } } } }
+    }
+  ]
+}

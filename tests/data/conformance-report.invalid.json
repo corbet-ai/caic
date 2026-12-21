@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "ok": "yes",
+  "checked": -1,
+  "failed": 0,
+  "results": [
+    {
+      "letter": "not-cai",
+      "rule": "",
+      "pass": true
+    }
+  ]
+}

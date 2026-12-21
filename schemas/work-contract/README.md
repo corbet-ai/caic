@@ -1,0 +1,35 @@
+# Work contract, version 1 (draft)
+
+The four messages of one piece of work between the factory (`cida`) and `cai`,
+one schema each. The examples live in `fixtures/work-contract/`, one accepted
+(`.good.json`) and one refused (`.bad.json`) per message. They are meant to be
+the same files on both sides: a change to a message changes both or neither.
+
+Every message carries `version`; an unknown version is refused, an unknown field
+is accepted. The contract is a draft and has not carried a real order yet.
+
+## Open questions
+
+Where the contract does not settle a point, the schema does not constrain it,
+except where a rule or an example needs a value; that provisional choice is
+given here.
+
+| # | Question | Schema today |
+|---|---|---|
+| 1 | What type and value is `version`? | integer `1` |
+| 2 | What is the wire shape of `price_limit` (decimal and currency)? May it be absent when there is no limit? | required, any value |
+| 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
+| 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path |
+| 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
+| 6 | What are the field names of `workspace`? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip`; build: `""`; plan: any string |
+| 7 | Which of `maker`, `model`, `session_id`, `output`, `usage` exist when `execution` is not `completed`? | required only when `completed` |
+| 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |
+| 9 | What are the field names and types inside `usage`? Does cost carry a currency? What if the harness reports nothing? | any object; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`, `cost`) |
+| 10 | "There is no landed, fixed or good" in a result, yet unknown fields are kept: is a result carrying one refused? | accepted |
+| 11 | What are the field names of the outcome? | `review` (`verdict`, `base`, `tip`), `check`, `landed_commit` or `not_landed_reason` |
+| 12 | Which values do the review verdict and the check result take (for example an invalid review, or a check that could not run)? | any non-empty string |
+| 13 | May `review` and `check` be absent, as for an attempt that failed before them? What does the outcome of a review or plan attempt say about landing? | both optional; always exactly one of commit or reason |
+| 14 | Rule 2 waits for a "start notice": which message is it? | none defined |
+| 15 | What does cai answer to a message it refuses (unknown version, missing field)? | none defined |
+| 16 | A repeated request returns the first receipt, whose `state` may be stale; is that meant? And what does cida send after a restart (rule 4)? | none defined |
+| 17 | A review job's verdict is only in `output`: what is the required format of that answer? | not covered |

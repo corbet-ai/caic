@@ -1,0 +1,28 @@
+[package]
+name = "caic"
+version = "0.1.0"
+edition = "2024"
+description = "caic: Conformance checks of the cai family — offline, fail-closed rules over example files"
+repository = "https://git.corbet.ch/corbet-ai/caic"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+publish = false
+
+[[bin]]
+name = "caic"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.105"
+# No default features: schemas are built in, so nothing is ever resolved over HTTP or from disk.
+jsonschema = { version = "0.67.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

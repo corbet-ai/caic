@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "checked": 2,
+  "failed": 0,
+  "results": [
+    {
+      "letter": "caiz",
+      "rule": "zone-enum-closed",
+      "pass": true
+    },
+    {
+      "letter": "caik",
+      "rule": "no-secret-material",
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corbet.ch/schemas/cai/conformance-report.schema.json",
+  "title": "caic conformance report (implied)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ok",
+    "checked",
+    "failed",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "letter",
+          "rule",
+          "pass"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "letter": {
+            "type": "string",
+            "pattern": "^cai[a-z]?$"
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pass": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

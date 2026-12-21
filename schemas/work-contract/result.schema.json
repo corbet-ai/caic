@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://corbet.ch/schemas/cai/work-contract/result.schema.json",
+  "title": "Result (cai to cida, exactly one final per job)",
+  "type": "object",
+  "required": ["version", "request_id", "job_id", "execution", "failure_class"],
+  "properties": {
+    "version": { "const": 1 },
+    "request_id": { "type": "string", "minLength": 1 },
+    "job_id": { "type": "string", "minLength": 1 },
+    "execution": { "enum": ["completed", "failed", "timed_out", "cancelled", "no_offer"] },
+    "failure_class": { "enum": ["transport", "quota", "auth", "harness", "none"] },
+    "retry_after": { "type": "string", "format": "date-time" },
+    "maker": { "type": "string", "minLength": 1 },
+    "model": { "type": "string", "minLength": 1 },
+    "session_id": { "type": "string", "minLength": 1 },
+    "output": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "description": "Tokens in, out and cached, and cost; the field names are not defined yet."
+    }
+  },
+  "if": { "required": ["execution"], "properties": { "execution": { "const": "completed" } } },
+  "then": { "required": ["maker", "model", "session_id", "output", "usage"] }
+}
