@@ -96,9 +96,13 @@ fn refused_good_example_is_named_and_its_content_is_not_echoed() {
             assert!(!String::from_utf8_lossy(stream).contains("DO-NOT-PRINT"));
         }
     }
+    // The bad example cannot be judged without an accepted good one.
     assert_eq!(
         failed_rules(&check(dir.path())),
-        ["cai work-contract/receipt/good"]
+        [
+            "cai work-contract/receipt/good",
+            "cai work-contract/receipt/bad",
+        ]
     );
 }
 
@@ -120,6 +124,7 @@ fn accepted_bad_missing_and_unparsable_examples_fail_their_rule() {
             "cai work-contract/receipt/bad",
             "cai work-contract/result/bad",
             "cai work-contract/outcome/good",
+            "cai work-contract/outcome/bad",
         ]
     );
 }
@@ -164,4 +169,55 @@ fn report_schema_accepts_its_good_example_and_refuses_its_bad_one() {
     let read = |text: &str| serde_json::from_str::<Value>(text).unwrap();
     assert!(validator.is_valid(&read(include_str!("data/conformance-report.valid.json"))));
     assert!(!validator.is_valid(&read(include_str!("data/conformance-report.invalid.json"))));
+}
+
+#[test]
+fn a_bad_example_refused_for_more_than_its_one_point_fails_its_rule() {
+    let fixture =
+        |name: &str| std::fs::read_to_string(fixtures().join("work-contract").join(name)).unwrap();
+    let good = |message: &str| fixture(&format!("{message}.good.json"));
+    let version_2 = |message: &str| good(message).replacen("\"version\": 1", "\"version\": 2", 1);
+    let receipt = good("receipt");
+    let two_changes = receipt
+        .replacen("\"queued\"", "\"done\"", 1)
+        .replacen("job-0001", "job-0002", 1);
+    for (message, bad) in [
+        ("receipt", "{}".to_owned()),
+        ("receipt", "null".to_owned()),
+        ("receipt", version_2("receipt")),
+        ("receipt", two_changes),
+        ("receipt", receipt.clone()),
+        ("job-request", "{}".to_owned()),
+        ("result", receipt.clone()),
+        // Refused for one reason only (no commit and no reason), yet another message.
+        ("outcome", receipt.clone()),
+    ] {
+        let (dir, contract) = copy_of_fixtures();
+        std::fs::write(contract.join(format!("{message}.bad.json")), &bad).unwrap();
+        let out = check(dir.path());
+        assert_eq!(out.status.code(), Some(1), "{message}: {bad}");
+        assert_eq!(
+            failed_rules(&out),
+            [format!("cai work-contract/{message}/bad")],
+            "{bad}"
+        );
+    }
+}
+
+#[test]
+fn a_repeated_flag_is_a_usage_error() {
+    let dir = fixtures();
+    let dir = dir.to_str().unwrap();
+    let inline = format!("--family-dir={dir}");
+    for args in [
+        &["--family-dir", "/nonexistent", "--family-dir", dir][..],
+        &["--family-dir", dir, "--family-dir", "/nonexistent"],
+        &[&inline, "--family-dir", dir],
+        &["--family-dir", dir, "--letter", "caiz", "--letter", "cai"],
+        &["--family-dir", dir, "--json", "--json"],
+    ] {
+        let out = caic(&[&["check"], args].concat());
+        assert_eq!(out.status.code(), Some(2), "{args:?}: {out:?}");
+        assert!(out.stdout.is_empty(), "{args:?}: {out:?}");
+    }
 }

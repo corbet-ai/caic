@@ -19,8 +19,9 @@ caic check --family-dir DIR [--letter L] [--json]
 
 `DIR/work-contract/` holds `<message>.good.json` and `<message>.bad.json` for the
 messages `job-request`, `receipt`, `result` and `outcome`. A good example must be
-accepted by its schema and a bad one refused. This repository's own set is
-`fixtures/`:
+accepted by its schema. A bad one must be refused, carry the same `version`, and
+differ from the accepted good one in exactly one field, so that the refusal is
+that field's. This repository's own set is `fixtures/`:
 
 ```sh
 caic check --family-dir fixtures --json
@@ -30,7 +31,7 @@ caic check --family-dir fixtures --json
 |---|---|
 | `0` | every rule passed |
 | `1` | a rule failed |
-| `2` | no verdict: usage or IO error, an entry no rule covers, or nothing to check |
+| `2` | no verdict: usage or IO error (a repeated flag included), an entry no rule covers, or nothing to check |
 
 `--json` prints the report of `schemas/conformance-report.schema.json`
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,

@@ -2,11 +2,15 @@
 
 The four messages of one piece of work between the factory (`cida`) and `cai`,
 one schema each. The examples live in `fixtures/work-contract/`, one accepted
-(`.good.json`) and one refused (`.bad.json`) per message. They are meant to be
+(`.good.json`) and one refused (`.bad.json`) per message; the refused one is the
+accepted one with a single field added, removed or changed. They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
 Every message carries `version`; an unknown version is refused, an unknown field
-is accepted. The contract is a draft and has not carried a real order yet.
+is accepted. The contract says such a field is *kept*: a schema cannot test that,
+so a passing check says nothing about it. Of a JSON key written twice, the last
+value counts and the check does not notice. The contract is a draft and has not
+carried a real order yet.
 
 The fields of the outcome are those `caie` records: `version`, `request_id`,
 `review` (`verdict` `LAND` or `FIX`, `base`, `tip`), `check` (`green` or `red`),
@@ -27,7 +31,7 @@ given here.
 | 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
 | 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path |
 | 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
-| 6 | What are the field names of `workspace`? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (any string, not yet held to full commit ids as in the outcome); build: `""`; plan: any string |
+| 6 | What are the field names of `workspace`? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
 | 7 | Which of `maker`, `model`, `session_id`, `output`, `usage` exist when `execution` is not `completed`? | required only when `completed` |
 | 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |
 | 9 | What are the field names and types inside `usage`? Does cost carry a currency? What if the harness reports nothing? | any object; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`, `cost`) |
@@ -38,3 +42,5 @@ given here.
 | 14 | A repeated request returns the first receipt, whose `state` may be stale; is that meant? And what does cida send after a restart (rule 4)? | none defined |
 | 15 | A review job's verdict is only in `output`: what is the required format of that answer? | not covered |
 | 16 | May a report carry fields named `event` or `ts`? `caie` uses both for its journal line and refuses a report whose `event` is not `outcome` or whose `ts` is not a whole number. | accepted |
+| 17 | The request's `order_id`, `slice_id` and `item_id` are "returned unchanged", but no other message lists them: which ones carry them? | neither required nor named in receipt, result or outcome |
+| 18 | What form does a commit id take? A verdict is bound to one exact commit. | outcome: a full id, as in `caie`; `workspace` `base` and `tip` of a request: any string (`main` is accepted) |

@@ -25,11 +25,15 @@ fn parse_check_args(mut args: impl Iterator<Item = String>) -> Result<CheckArgs,
                 .filter(|v| !v.is_empty())
                 .ok_or_else(|| format!("{flag} requires a value"))
         };
-        match flag {
-            "--family-dir" => family_dir = Some(PathBuf::from(value()?)),
-            "--letter" => letter = Some(value()?),
-            "--json" if inline.is_none() => json = true,
+        // A repeated flag would silently drop what the first one named.
+        let repeated = match flag {
+            "--family-dir" => family_dir.replace(PathBuf::from(value()?)).is_some(),
+            "--letter" => letter.replace(value()?).is_some(),
+            "--json" if inline.is_none() => std::mem::replace(&mut json, true),
             other => return Err(format!("unknown argument: {other}")),
+        };
+        if repeated {
+            return Err(format!("{flag} is given more than once"));
         }
     }
     Ok(CheckArgs {
