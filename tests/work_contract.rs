@@ -213,3 +213,58 @@ fn a_request_id_with_outer_blanks_is_refused_in_every_message() {
         }
     }
 }
+
+#[test]
+fn a_price_limit_is_nothing_an_amount_in_dollars_or_any() {
+    let with = |limit: Value| {
+        accepts(
+            "job-request",
+            &changed("job-request", |v| v["price_limit"] = limit),
+        )
+    };
+    for ok in [
+        json!(null),
+        json!("any"),
+        json!({"amount": "0", "currency": "USD"}),
+        json!({"amount": "12", "currency": "USD"}),
+        json!({"amount": "0.05", "currency": "USD"}),
+    ] {
+        assert!(with(ok.clone()), "{ok}");
+    }
+    assert!(accepts(
+        "job-request",
+        &changed("job-request", |v| remove(v, "", "price_limit"))
+    ));
+    for bad in [
+        json!("included"),
+        json!("Any"),
+        json!(2.5),
+        json!({}),
+        json!({"amount": "1"}),
+        json!({"currency": "USD"}),
+        json!({"amount": 1, "currency": "USD"}),
+        json!({"amount": "-1", "currency": "USD"}),
+        json!({"amount": "1e3", "currency": "USD"}),
+        json!({"amount": ".5", "currency": "USD"}),
+        json!({"amount": "1,5", "currency": "USD"}),
+        json!({"amount": "", "currency": "USD"}),
+        json!({"amount": "1", "currency": "EUR"}),
+        json!({"amount": "1", "currency": "USD", "per": "day"}),
+    ] {
+        assert!(!with(bad.clone()), "{bad}");
+    }
+}
+
+#[test]
+fn reviews_is_optional_and_names_one_request() {
+    let with = |reviews: Value| {
+        accepts(
+            "job-request",
+            &changed("job-request", |v| v["reviews"] = reviews),
+        )
+    };
+    assert!(with(json!("req-0000")));
+    for bad in [json!(""), json!(" r"), json!(null), json!(["r"]), json!(1)] {
+        assert!(!with(bad.clone()), "{bad}");
+    }
+}

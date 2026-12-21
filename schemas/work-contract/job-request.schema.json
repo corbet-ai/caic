@@ -5,7 +5,7 @@
   "type": "object",
   "required": [
     "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind", "tier",
-    "wait", "zone", "exclude_makers", "exclude_sessions", "price_limit", "brief", "workspace"
+    "wait", "zone", "exclude_makers", "exclude_sessions", "brief", "workspace"
   ],
   "properties": {
     "version": { "const": 1 },
@@ -21,7 +21,27 @@
     "zone": { "enum": ["public", "private", "confidential"] },
     "exclude_makers": { "type": "array", "items": { "type": "string" } },
     "exclude_sessions": { "type": "array", "items": { "type": "string" } },
-    "price_limit": { "description": "A decimal and a currency; the wire shape is not defined yet." },
+    "price_limit": {
+      "description": "Absent or null: only what costs nothing extra. An amount: at most that for this job. The word any: at any price.",
+      "anyOf": [
+        { "type": "null" },
+        { "const": "any" },
+        {
+          "type": "object",
+          "required": ["amount", "currency"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$" },
+            "currency": { "const": "USD" }
+          }
+        }
+      ]
+    },
+    "reviews": {
+      "description": "On a review: the request_id of the reviewed attempt.",
+      "type": "string",
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
     "brief": {
       "type": "object",
       "required": ["path", "sha256"],

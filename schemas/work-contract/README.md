@@ -4,7 +4,9 @@ The four messages of one piece of work between the factory (`cida`) and `cai`,
 one schema each. The examples live in `fixtures/work-contract/`, one accepted
 (`.good.json`) and one refused (`.bad.json`) per message; the refused one is the
 accepted one with a single field added, removed or changed.
-`outcome.slice-closed` is a second pair for a slice the factory gives up. They are meant to be
+`outcome.slice-closed` is a second pair for a slice the factory gives up, the
+`job-request.price-*` pairs show each form of `price_limit` and `job-request.reviews`
+a review. They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
 Every message carries `version`; an unknown version is refused, an unknown field
@@ -29,6 +31,12 @@ beside `landed_commit` is refused; without a landing `true` says that no further
 attempt follows, and missing or `false` means the slice is open.
 `outcome.good.json` is byte for byte the report example of `caie`.
 
+`price_limit` of a job request is one of three things, and nothing else: absent
+or `null` allows only what costs nothing extra (free, or paid by a plan already);
+`{"amount":"<decimal>","currency":"USD"}` allows at most that for this job; the
+word `"any"` allows any price. An offer whose price is unknown fits only `"any"`.
+`reviews` is optional: on a review, the `request_id` of the reviewed attempt.
+
 ## Open questions
 
 Where the contract does not settle a point, the schema does not constrain it,
@@ -38,7 +46,6 @@ given here.
 | # | Question | Schema today |
 |---|---|---|
 | 1 | What type and value is `version`? | integer `1` |
-| 2 | What is the wire shape of `price_limit` (decimal and currency)? May it be absent when there is no limit? | required, any value |
 | 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
 | 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path |
 | 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
