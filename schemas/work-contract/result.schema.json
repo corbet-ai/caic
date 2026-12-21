@@ -3,9 +3,11 @@
   "$id": "https://corbet.ch/schemas/cai/work-contract/result.schema.json",
   "title": "Result (cai to cida, exactly one final per job)",
   "type": "object",
-  "required": ["version", "request_id", "job_id", "execution", "failure_class"],
+  "required": ["version", "order_id", "slice_id", "request_id", "job_id", "execution", "failure_class"],
   "properties": {
     "version": { "const": 1 },
+    "order_id": { "type": "string", "minLength": 1 },
+    "slice_id": { "type": "string", "minLength": 1 },
     "request_id": { "type": "string", "minLength": 1 },
     "job_id": { "type": "string", "minLength": 1 },
     "execution": { "enum": ["completed", "failed", "timed_out", "cancelled", "no_offer"] },

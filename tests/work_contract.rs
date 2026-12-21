@@ -101,7 +101,7 @@ fn a_completed_result_says_what_ran() {
         assert!(!accepts("result", &value), "{field}");
     }
     let no_offer = json!({
-        "version": 1, "request_id": "r", "job_id": "j",
+        "version": 1, "order_id": "o", "slice_id": "s", "request_id": "r", "job_id": "j",
         "execution": "no_offer", "failure_class": "none"
     });
     assert!(accepts("result", &no_offer));
@@ -119,7 +119,10 @@ fn an_outcome_has_a_landed_commit_or_the_reason_it_never_landed() {
     assert!(!accepts("outcome", &neither));
     let both = changed("outcome", |v| v["not_landed_reason"] = json!("conflict"));
     assert!(!accepts("outcome", &both));
-    let never = json!({"version": 1, "request_id": "r", "not_landed_reason": "build failed"});
+    let never = json!({
+        "version": 1, "order_id": "o", "slice_id": "s", "request_id": "r",
+        "not_landed_reason": "build failed"
+    });
     assert!(accepts("outcome", &never));
     for field in ["verdict", "base", "tip"] {
         let value = changed("outcome", |v| remove(v, "/review", field));
@@ -145,5 +148,17 @@ fn outcome_values_are_the_closed_sets_and_full_commit_ids() {
             *v.pointer_mut(pointer).unwrap() = json!(value)
         });
         assert!(accepts("outcome", &other), "{pointer}");
+    }
+}
+
+#[test]
+fn every_message_carries_the_three_ids() {
+    for (message, _) in SCHEMAS {
+        for id in ["order_id", "slice_id", "request_id"] {
+            let without = changed(message, |v| remove(v, "", id));
+            assert!(!accepts(message, &without), "{message} without {id}");
+            let empty = changed(message, |v| v[id] = json!(""));
+            assert!(!accepts(message, &empty), "{message} with an empty {id}");
+        }
     }
 }

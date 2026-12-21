@@ -12,11 +12,13 @@ so a passing check says nothing about it. Of a JSON key written twice, the last
 value counts and the check does not notice. The contract is a draft and has not
 carried a real order yet.
 
-The fields of the outcome are those `caie` records: `version`, `request_id`,
-`review` (`verdict` `LAND` or `FIX`, `base`, `tip`), `check` (`green` or `red`),
-and `landed_commit` or `not_landed_reason`. Commit ids are full (40 or 64
-lowercase hex digits). `outcome.good.json` is byte for byte the report example
-of `caie`.
+Every message carries three ids, and none is used with another meaning:
+`order_id` (what was asked for), `slice_id` (one piece that lands) and
+`request_id` (one attempt at it).
+
+The other fields of the outcome are those `caie` records: `review` (`verdict`
+`LAND` or `FIX`, `base`, `tip`), `check` (`green` or `red`), and `landed_commit`
+or `not_landed_reason`. Its commit ids are full (40 or 64 lowercase hex digits).
 
 ## Open questions
 
@@ -42,5 +44,5 @@ given here.
 | 14 | A repeated request returns the first receipt, whose `state` may be stale; is that meant? And what does cida send after a restart (rule 4)? | none defined |
 | 15 | A review job's verdict is only in `output`: what is the required format of that answer? | not covered |
 | 16 | May a report carry fields named `event` or `ts`? `caie` uses both for its journal line and refuses a report whose `event` is not `outcome` or whose `ts` is not a whole number. | accepted |
-| 17 | The request's `order_id`, `slice_id` and `item_id` are "returned unchanged", but no other message lists them: which ones carry them? | neither required nor named in receipt, result or outcome |
+| 17 | The request's `item_id` is "returned unchanged", but no other message lists it: which ones carry it? | neither required nor named in receipt, result or outcome |
 | 18 | What form does a commit id take? A verdict is bound to one exact commit. | outcome: a full id, as in `caie`; `workspace` `base` and `tip` of a request: any string (`main` is accepted) |
