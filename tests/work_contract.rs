@@ -142,12 +142,21 @@ fn outcome_values_are_the_closed_sets_and_full_commit_ids() {
     refused(&|v| v["review"]["base"] = json!("1111111"));
     refused(&|v| v["review"]["tip"] = json!("main"));
     refused(&|v| v["landed_commit"] = json!("3333333"));
+}
 
+#[test]
+fn nothing_lands_beside_a_fix_review_or_a_red_check() {
     for (pointer, value) in [("/review/verdict", "FIX"), ("/check", "red")] {
-        let other = changed("outcome", |v| {
+        let landed = changed("outcome", |v| {
             *v.pointer_mut(pointer).unwrap() = json!(value)
         });
-        assert!(accepts("outcome", &other), "{pointer}");
+        assert!(!accepts("outcome", &landed), "{pointer}");
+        let never = changed("outcome", |v| {
+            *v.pointer_mut(pointer).unwrap() = json!(value);
+            remove(v, "", "landed_commit");
+            v["not_landed_reason"] = json!("refused");
+        });
+        assert!(accepts("outcome", &never), "{pointer}");
     }
 }
 

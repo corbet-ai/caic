@@ -26,6 +26,13 @@
     { "required": ["landed_commit"] },
     { "required": ["not_landed_reason"] }
   ],
+  "if": { "required": ["landed_commit"] },
+  "then": {
+    "properties": {
+      "review": { "properties": { "verdict": { "const": "LAND" } } },
+      "check": { "const": "green" }
+    }
+  },
   "$defs": {
     "commit_id": { "type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$" }
   }
