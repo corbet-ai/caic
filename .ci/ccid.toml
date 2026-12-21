@@ -1,0 +1,33 @@
+schema = 1
+project = "caic"
+
+[render]
+render_schema = 3
+
+[checks.caic-rust]
+kind = "commands"
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"]]
+commands = [
+  ["cargo", "fmt", "--all", "--", "--check"],
+  ["cargo", "test", "--locked", "--all-targets"],
+  ["cargo", "clippy", "--all-targets", "--locked", "--", "-D", "warnings"],
+]
+
+[jobs.verify]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["caic-rust"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]
+
+[checks.release-build]
+kind = "commands"
+commands = [["bash", ".ci/release-build.sh"]]
+cache = false
+
+[publish]
+
+[runtime]
+tools = []
+
+[toolchain]
