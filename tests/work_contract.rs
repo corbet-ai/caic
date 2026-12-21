@@ -145,6 +145,23 @@ fn outcome_values_are_the_closed_sets_and_full_commit_ids() {
 }
 
 #[test]
+fn a_landing_closes_its_slice_and_without_one_the_factory_says() {
+    let landed = |closed: Value| changed("outcome", |v| v["slice_closed"] = closed.clone());
+    assert!(accepts("outcome", &landed(json!(true))));
+    assert!(!accepts("outcome", &landed(json!(false))));
+    assert!(!accepts("outcome", &landed(json!("yes"))));
+    // Without a landing both are true statements: given up, or still open.
+    for closed in [true, false] {
+        let never = changed("outcome", |v| {
+            remove(v, "", "landed_commit");
+            v["not_landed_reason"] = json!("superseded");
+            v["slice_closed"] = json!(closed);
+        });
+        assert!(accepts("outcome", &never), "{closed}");
+    }
+}
+
+#[test]
 fn nothing_lands_beside_a_fix_review_or_a_red_check() {
     for (pointer, value) in [("/review/verdict", "FIX"), ("/check", "red")] {
         let landed = changed("outcome", |v| {

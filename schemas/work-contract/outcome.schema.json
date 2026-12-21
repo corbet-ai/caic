@@ -20,6 +20,7 @@
     },
     "check": { "enum": ["green", "red"] },
     "landed_commit": { "$ref": "#/$defs/commit_id" },
+    "slice_closed": { "type": "boolean" },
     "not_landed_reason": { "type": "string", "minLength": 1 }
   },
   "oneOf": [
@@ -30,7 +31,8 @@
   "then": {
     "properties": {
       "review": { "properties": { "verdict": { "const": "LAND" } } },
-      "check": { "const": "green" }
+      "check": { "const": "green" },
+      "slice_closed": { "const": true }
     }
   },
   "$defs": {

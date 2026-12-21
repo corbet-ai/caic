@@ -1,6 +1,7 @@
 //! The four messages between the factory and `cai`: one schema each, checked against one
 //! accepted and one refused example (`schemas/work-contract/README.md`).
 
+use std::collections::BTreeSet;
 use std::io::ErrorKind;
 use std::path::Path;
 
@@ -42,24 +43,36 @@ pub fn validator(schema: &str) -> Result<Validator> {
         .map_err(|err| anyhow::anyhow!("schema does not compile: {err}"))
 }
 
-/// Two rules per message. The good example is accepted. The bad one is a version 1 message
-/// one field away from that accepted one, and refused: so the refusal is that field's.
+/// Two rules per pair of examples: every message has `<message>.good.json` and
+/// `<message>.bad.json`, and may have more pairs named `<message>.<case>.…` for one point
+/// of its schema. The good example is accepted. The bad one is a version 1 message one
+/// field away from that accepted one, and refused: so the refusal is that field's.
 pub(crate) fn check(dir: &Path) -> Result<Vec<RuleResult>> {
+    // The plain pair is asked for even when both its files are missing.
+    let mut pairs: BTreeSet<(usize, String)> = (0..SCHEMAS.len())
+        .map(|at| (at, SCHEMAS[at].0.to_owned()))
+        .collect();
     for name in entry_names(dir)? {
-        let known = SCHEMAS.iter().any(|(message, _)| {
-            name == format!("{message}.good.json") || name == format!("{message}.bad.json")
-        });
-        if !known {
+        let pair = name
+            .strip_suffix(".good.json")
+            .or_else(|| name.strip_suffix(".bad.json"))
+            .and_then(|stem| {
+                let message = stem.split_once('.').map_or(stem, |(message, _)| message);
+                let at = SCHEMAS.iter().position(|(known, _)| *known == message)?;
+                (!stem.ends_with('.')).then(|| (at, stem.to_owned()))
+            });
+        let Some(pair) = pair else {
             bail!("no rule covers {}", dir.join(&name).display());
-        }
+        };
+        pairs.insert(pair);
     }
     let mut results = Vec::new();
-    for (message, schema) in SCHEMAS {
-        let validator = validator(schema)?;
+    for (at, pair) in pairs {
+        let validator = validator(SCHEMAS[at].1)?;
         // A missing file or one that is not JSON passes neither rule.
-        let good = read_json(&dir.join(format!("{message}.good.json")))?
+        let good = read_json(&dir.join(format!("{pair}.good.json")))?
             .filter(|good| validator.is_valid(good));
-        let bad = read_json(&dir.join(format!("{message}.bad.json")))?;
+        let bad = read_json(&dir.join(format!("{pair}.bad.json")))?;
         let refused = match (&good, &bad) {
             (Some(good), Some(bad)) => {
                 bad.get("version") == good.get("version")
@@ -71,7 +84,7 @@ pub(crate) fn check(dir: &Path) -> Result<Vec<RuleResult>> {
         for (side, pass) in [("good", good.is_some()), ("bad", refused)] {
             results.push(RuleResult {
                 letter: "cai",
-                rule: format!("{DIR}/{message}/{side}"),
+                rule: format!("{DIR}/{pair}/{side}"),
                 pass,
             });
         }

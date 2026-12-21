@@ -78,8 +78,8 @@ fn repository_fixtures_pass_every_rule() {
     let report = report(&out);
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
-    // Two examples per message and the three zones.
-    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 3);
+    // Two examples per message, two for slice_closed, and the three zones.
+    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 5);
     assert_eq!(report["failed"], 0);
 }
 
@@ -168,12 +168,30 @@ fn what_cannot_be_checked_is_never_a_pass() {
 }
 
 #[test]
+fn a_named_pair_of_examples_needs_both_and_a_message_it_belongs_to() {
+    let (dir, contract) = copy_of_fixtures();
+    std::fs::remove_file(contract.join("outcome.slice-closed.bad.json")).unwrap();
+    let out = check(dir.path());
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert_eq!(
+        failed_rules(&out),
+        ["cai work-contract/outcome.slice-closed/bad"]
+    );
+    for stray in ["answer.good.json", "outcome..good.json", "outcome.json"] {
+        let (dir, contract) = copy_of_fixtures();
+        std::fs::write(contract.join(stray), "{}").unwrap();
+        let out = check(dir.path());
+        assert_eq!(out.status.code(), Some(2), "{stray}: {out:?}");
+    }
+}
+
+#[test]
 fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = fixtures();
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len());
+    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 2);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     assert_eq!(report(&out)["checked"], 3);

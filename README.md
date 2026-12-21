@@ -24,7 +24,8 @@ caic check --family-dir DIR [--letter L] [--json]
 messages `job-request`, `receipt`, `result` and `outcome`. A good example must be
 accepted by its schema. A bad one must be refused, carry the same `version`, and
 differ from the accepted good one in exactly one field, so that the refusal is
-that field's.
+that field's. A message may have further pairs, `<message>.<case>.good.json` and
+`.bad.json`, judged the same way (`outcome.slice-closed`).
 
 `DIR/zones/` holds one `<zone>.toml` per declared zone, one rule each: `caiz`
 reads it, it declares the zone it is named after (`public`, `private`,

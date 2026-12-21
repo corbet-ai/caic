@@ -3,7 +3,8 @@
 The four messages of one piece of work between the factory (`cida`) and `cai`,
 one schema each. The examples live in `fixtures/work-contract/`, one accepted
 (`.good.json`) and one refused (`.bad.json`) per message; the refused one is the
-accepted one with a single field added, removed or changed. They are meant to be
+accepted one with a single field added, removed or changed.
+`outcome.slice-closed` is a second pair for a slice the factory gives up. They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
 Every message carries `version`; an unknown version is refused, an unknown field
@@ -22,6 +23,9 @@ The other fields of the outcome are those `caie` records: `review` (`verdict`
 or `not_landed_reason`. Its commit ids are full (40 or 64 lowercase hex digits).
 A report with a `landed_commit` beside a `FIX` review or a `red` check is
 refused.
+`slice_closed` is optional: a landing closes its slice by itself, so `false`
+beside `landed_commit` is refused; without a landing `true` says that no further
+attempt follows, and missing or `false` means the slice is open.
 `outcome.good.json` is byte for byte the report example of `caie`.
 
 ## Open questions
