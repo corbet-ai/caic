@@ -25,10 +25,13 @@ fn fixtures() -> PathBuf {
 fn copy_of_fixtures() -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
     let contract = dir.path().join("work-contract");
-    std::fs::create_dir(&contract).unwrap();
-    for entry in std::fs::read_dir(fixtures().join("work-contract")).unwrap() {
-        let entry = entry.unwrap();
-        std::fs::copy(entry.path(), contract.join(entry.file_name())).unwrap();
+    for area in ["work-contract", "zones"] {
+        let to = dir.path().join(area);
+        std::fs::create_dir(&to).unwrap();
+        for entry in std::fs::read_dir(fixtures().join(area)).unwrap() {
+            let entry = entry.unwrap();
+            std::fs::copy(entry.path(), to.join(entry.file_name())).unwrap();
+        }
     }
     (dir, contract)
 }
@@ -75,7 +78,8 @@ fn repository_fixtures_pass_every_rule() {
     let report = report(&out);
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
-    assert_eq!(report["checked"], 2 * SCHEMAS.len());
+    // Two examples per message and the three zones.
+    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 3);
     assert_eq!(report["failed"], 0);
 }
 
@@ -144,7 +148,17 @@ fn what_cannot_be_checked_is_never_a_pass() {
     exit_2(check(dir.path()));
 
     let (dir, _) = copy_of_fixtures();
-    std::fs::create_dir(dir.path().join("zones")).unwrap();
+    std::fs::create_dir(dir.path().join("vendors")).unwrap();
+    exit_2(check(dir.path()));
+
+    let (dir, _) = copy_of_fixtures();
+    std::fs::write(dir.path().join("zones/README.md"), "").unwrap();
+    exit_2(check(dir.path()));
+
+    let (dir, _) = copy_of_fixtures();
+    for zone in ["public", "private", "confidential"] {
+        std::fs::remove_file(dir.path().join(format!("zones/{zone}.toml"))).unwrap();
+    }
     exit_2(check(dir.path()));
 
     exit_2(caic(&["check"]));
@@ -159,7 +173,11 @@ fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len());
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert_eq!(report(&out)["checked"], 3);
+    let out = caic(&["check", "--family-dir", dir, "--letter=caiv", "--json"]);
     assert_eq!(out.status.code(), Some(2), "{out:?}");
 }
 
@@ -219,5 +237,68 @@ fn a_repeated_flag_is_a_usage_error() {
         let out = caic(&[&["check"], args].concat());
         assert_eq!(out.status.code(), Some(2), "{args:?}: {out:?}");
         assert!(out.stdout.is_empty(), "{args:?}: {out:?}");
+    }
+}
+
+/// A family directory that holds one zone file.
+fn zone_family(file: &str, text: &str) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join("zones")).unwrap();
+    std::fs::write(dir.path().join("zones").join(file), text).unwrap();
+    dir
+}
+
+#[test]
+fn a_zone_file_declares_the_zone_it_is_named_after() {
+    for (file, text) in [
+        ("public.toml", include_str!("data/zone-decl.valid.toml")),
+        // The id may be left out: the file name says it.
+        ("private.toml", "label = \"Private\"\nwhy = \"w\"\n"),
+    ] {
+        let dir = zone_family(file, text);
+        let out = check(dir.path());
+        assert_eq!(out.status.code(), Some(0), "{text}: {out:?}");
+        assert_eq!(report(&out)["results"][0]["letter"], "caiz");
+    }
+}
+
+#[test]
+fn a_wrong_zone_file_fails_its_rule_without_echoing_it() {
+    let secret = "sk-live-DO-NOT-PRINT";
+    for (file, text) in [
+        (
+            "internal.toml",
+            include_str!("data/zone-decl.invalid.toml").to_owned(),
+        ),
+        ("internal.toml", "label = \"l\"\nwhy = \"w\"\n".to_owned()),
+        (
+            "invalid.toml",
+            "id = \"invalid\"\nlabel = \"\"\nwhy = \"\"\n".to_owned(),
+        ),
+        (
+            "public.toml",
+            "id = \"private\"\nlabel = \"l\"\nwhy = \"w\"\n".to_owned(),
+        ),
+        ("public.toml", "label = \" \"\nwhy = \"w\"\n".to_owned()),
+        ("public.toml", "label = \"l\"\nwhy = \"\"\n".to_owned()),
+        ("public.toml", "label = \"l\"\n".to_owned()),
+        (
+            "public.toml",
+            format!("label = \"l\"\nwhy = \"w\"\ntoken = \"{secret}\"\n"),
+        ),
+        (
+            "public.toml",
+            format!("id = \"{secret}\"\nlabel = \"l\"\nwhy = \"w\"\n"),
+        ),
+        ("public.toml", secret.to_string()),
+    ] {
+        let dir = zone_family(file, &text);
+        let out = check(dir.path());
+        assert_eq!(out.status.code(), Some(1), "{file}: {text}: {out:?}");
+        let stem = file.strip_suffix(".toml").unwrap();
+        assert_eq!(failed_rules(&out), [format!("caiz zones/{stem}")], "{text}");
+        for stream in [&out.stdout, &out.stderr] {
+            assert!(!String::from_utf8_lossy(stream).contains(secret), "{text}");
+        }
     }
 }

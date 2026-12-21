@@ -6,9 +6,10 @@
 
 Conformance checks of the `cai` family: offline rules over example files.
 
-Today one set of rules exists, the [work contract](schemas/work-contract/README.md)
-between the factory and `cai` (draft, version 1). Checks of the other letters'
-files are not built yet.
+Rules exist for two things: the [work contract](schemas/work-contract/README.md)
+between the factory and `cai` (draft, version 1), and the zone declarations of
+[`caiz`](https://git.corbet.ch/corbet-ai/caiz). Checks of the other letters'
+files are not built yet, and neither is a search for secret material.
 
 ## Command
 
@@ -17,11 +18,20 @@ caic --version
 caic check --family-dir DIR [--letter L] [--json]
 ```
 
+`DIR` may hold these two entries; anything else in it is not covered.
+
 `DIR/work-contract/` holds `<message>.good.json` and `<message>.bad.json` for the
 messages `job-request`, `receipt`, `result` and `outcome`. A good example must be
 accepted by its schema. A bad one must be refused, carry the same `version`, and
 differ from the accepted good one in exactly one field, so that the refusal is
-that field's. This repository's own set is `fixtures/`:
+that field's.
+
+`DIR/zones/` holds one `<zone>.toml` per declared zone, one rule each: `caiz`
+reads it, it declares the zone it is named after (`public`, `private`,
+`confidential`), with a `label` and a `why` that are not blank and no other
+field. Not every zone has to be declared.
+
+This repository's own set is `fixtures/`:
 
 ```sh
 caic check --family-dir fixtures --json
@@ -36,8 +46,8 @@ caic check --family-dir fixtures --json
 `--json` prints the report of `schemas/conformance-report.schema.json`
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,
 `pass`). A report and an error message name files and rules, never what a file
-contains. `--letter` keeps the rules of one letter; the work contract counts as
-`cai`.
+contains. `--letter` keeps the rules of one letter: `caiz` for the zones; the
+work contract counts as `cai`.
 
 The schemas are built into the program. It reads the files it is given and
 nothing else, and needs no network.

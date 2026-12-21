@@ -6,6 +6,7 @@
 //! only and never repeats anything read from a file.
 
 pub mod work_contract;
+pub mod zones;
 
 use std::path::Path;
 
@@ -53,6 +54,7 @@ pub fn check_family_dir(dir: &Path, letter: Option<&str>) -> Result<Report> {
     for name in entry_names(dir)? {
         match name.as_str() {
             work_contract::DIR => results.extend(work_contract::check(&dir.join(&name))?),
+            zones::DIR => results.extend(zones::check(&dir.join(&name))?),
             _ => bail!("no rule covers {}", dir.join(&name).display()),
         }
     }

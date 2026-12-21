@@ -162,3 +162,14 @@ fn every_message_carries_the_three_ids() {
         }
     }
 }
+
+#[test]
+fn the_job_request_allows_exactly_the_zones_of_caiz() {
+    let (_, schema) = SCHEMAS
+        .iter()
+        .find(|(name, _)| *name == "job-request")
+        .unwrap();
+    let schema: Value = serde_json::from_str(schema).unwrap();
+    let zones: Vec<&str> = caiz::ALL.iter().map(|zone| zone.as_str()).collect();
+    assert_eq!(schema["properties"]["zone"]["enum"], json!(zones));
+}
