@@ -96,6 +96,40 @@ fn a_secret_in_any_file_fails_and_is_not_repeated() {
 }
 
 #[test]
+fn with_a_letter_its_own_files_are_still_searched() {
+    for (letter, area, file, rule) in [
+        (
+            "caiz",
+            "zones",
+            "private.toml",
+            "caiz secrets/zones/private.toml",
+        ),
+        (
+            "cai",
+            "work-contract",
+            "receipt.good.json",
+            "cai secrets/work-contract/receipt.good.json",
+        ),
+    ] {
+        let (dir, _) = copy_of_fixtures();
+        let path = dir.path().join(area).join(file);
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, format!("{text}\n# {}\n", token())).unwrap();
+        let family = dir.path().to_str().unwrap();
+        let out = caic(&[
+            "check",
+            "--family-dir",
+            family,
+            "--letter",
+            letter,
+            "--json",
+        ]);
+        assert_eq!(out.status.code(), Some(1), "{letter}: {out:?}");
+        assert!(failed_rules(&out).contains(&rule.to_owned()), "{out:?}");
+    }
+}
+
+#[test]
 fn a_secret_the_letter_filters_out_does_not_excuse_rules_that_did_not_run() {
     let (dir, _) = copy_of_fixtures();
     std::fs::write(dir.path().join("notes"), token()).unwrap();

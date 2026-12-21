@@ -199,3 +199,17 @@ fn the_job_request_allows_exactly_the_zones_of_caiz() {
     let zones: Vec<&str> = caiz::ALL.iter().map(|zone| zone.as_str()).collect();
     assert_eq!(schema["properties"]["zone"]["enum"], json!(zones));
 }
+
+#[test]
+fn a_request_id_with_outer_blanks_is_refused_in_every_message() {
+    for (message, _) in SCHEMAS {
+        for id in ["", " ", " req-1", "req-1 ", "\treq-1", "req-1\n"] {
+            let value = changed(message, |v| v["request_id"] = json!(id));
+            assert!(!accepts(message, &value), "{message}: {id:?}");
+        }
+        for id in ["r", "req 1"] {
+            let value = changed(message, |v| v["request_id"] = json!(id));
+            assert!(accepts(message, &value), "{message}: {id:?}");
+        }
+    }
+}

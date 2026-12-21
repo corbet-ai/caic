@@ -16,7 +16,8 @@ carried a real order yet.
 Every message carries three ids, and none is used with another meaning:
 `order_id` (what was asked for), `slice_id` (one piece that lands) and
 `request_id` (one attempt at it). They are returned unchanged, which a schema
-that sees one message cannot test.
+that sees one message cannot test. As `caie` does, a `request_id` with leading or
+trailing blanks is refused: it is matched byte for byte.
 
 The other fields of the outcome are those `caie` records: `review` (`verdict`
 `LAND` or `FIX`, `base`, `tip`), `check` (`green` or `red`), and `landed_commit`

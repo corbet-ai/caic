@@ -8,7 +8,7 @@
     "version": { "const": 1 },
     "order_id": { "type": "string", "minLength": 1 },
     "slice_id": { "type": "string", "minLength": 1 },
-    "request_id": { "type": "string", "minLength": 1 },
+    "request_id": { "type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
     "job_id": { "type": "string", "minLength": 1 },
     "execution": { "enum": ["completed", "failed", "timed_out", "cancelled", "no_offer"] },
     "failure_class": { "enum": ["transport", "quota", "auth", "harness", "none"] },

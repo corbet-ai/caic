@@ -58,8 +58,9 @@ caic check --family-dir fixtures --json
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,
 `pass`). A report and an error message name files and rules, never what a file
 contains. `--letter` keeps the rules of one letter: `caiz` for the zones; the
-work contract counts as `cai`, and so does a secret outside `zones/`: a letter
-also narrows the secret findings.
+work contract counts as `cai`, and so does a secret outside `zones/`. The secret
+findings are narrowed the same way: that letter's files are searched and
+reported, and a pass with `--letter` says nothing about the others' files.
 
 The schemas are built into the program. It reads the files it is given and
 nothing else, and needs no network.
