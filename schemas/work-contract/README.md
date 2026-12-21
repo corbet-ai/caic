@@ -14,11 +14,13 @@ carried a real order yet.
 
 Every message carries three ids, and none is used with another meaning:
 `order_id` (what was asked for), `slice_id` (one piece that lands) and
-`request_id` (one attempt at it).
+`request_id` (one attempt at it). They are returned unchanged, which a schema
+that sees one message cannot test.
 
 The other fields of the outcome are those `caie` records: `review` (`verdict`
 `LAND` or `FIX`, `base`, `tip`), `check` (`green` or `red`), and `landed_commit`
 or `not_landed_reason`. Its commit ids are full (40 or 64 lowercase hex digits).
+`outcome.good.json` is byte for byte the report example of `caie`.
 
 ## Open questions
 
