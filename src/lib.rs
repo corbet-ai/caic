@@ -5,6 +5,7 @@
 //! example or a directory with nothing to check is never a pass. A report names rules
 //! only and never repeats anything read from a file.
 
+mod secrets;
 pub mod work_contract;
 pub mod zones;
 
@@ -48,15 +49,17 @@ impl Report {
 /// Run every rule over `dir`, or only the rules of `letter`.
 ///
 /// An error means the check could not be made (no such directory, an unreadable file, an
-/// entry no rule covers, nothing to check), which is not the same as a failed rule.
+/// entry no rule covers, nothing to check), which is not the same as a failed rule. Every
+/// file is searched for secrets first; one that holds some is a failure even when the
+/// other rules cannot be judged.
 pub fn check_family_dir(dir: &Path, letter: Option<&str>) -> Result<Report> {
-    let mut results = Vec::new();
-    for name in entry_names(dir)? {
-        match name.as_str() {
-            work_contract::DIR => results.extend(work_contract::check(&dir.join(&name))?),
-            zones::DIR => results.extend(zones::check(&dir.join(&name))?),
-            _ => bail!("no rule covers {}", dir.join(&name).display()),
-        }
+    let names = entry_names(dir)?;
+    let mut results = secrets::check(dir, &names)?;
+    let leaked = results.iter().any(|r| !r.pass);
+    match check_entries(dir, &names) {
+        Ok(rules) => results.extend(rules),
+        Err(_) if leaked => {}
+        Err(err) => return Err(err),
     }
     if let Some(letter) = letter {
         results.retain(|r| r.letter == letter);
@@ -65,6 +68,19 @@ pub fn check_family_dir(dir: &Path, letter: Option<&str>) -> Result<Report> {
         bail!("nothing to check in {}", dir.display());
     }
     Ok(Report::new(results))
+}
+
+/// The rules of each covered entry.
+fn check_entries(dir: &Path, names: &[String]) -> Result<Vec<RuleResult>> {
+    let mut results = Vec::new();
+    for name in names {
+        match name.as_str() {
+            work_contract::DIR => results.extend(work_contract::check(&dir.join(name))?),
+            zones::DIR => results.extend(zones::check(&dir.join(name))?),
+            _ => bail!("no rule covers {}", dir.join(name).display()),
+        }
+    }
+    Ok(results)
 }
 
 /// The names in `dir`, sorted.

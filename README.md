@@ -6,10 +6,11 @@
 
 Conformance checks of the `cai` family: offline rules over example files.
 
-Rules exist for two things: the [work contract](schemas/work-contract/README.md)
-between the factory and `cai` (draft, version 1), and the zone declarations of
+Rules exist for three things: secret material in any file, the
+[work contract](schemas/work-contract/README.md) between the factory and `cai`
+(draft, version 1), and the zone declarations of
 [`caiz`](https://git.corbet.ch/corbet-ai/caiz). Checks of the other letters'
-files are not built yet, and neither is a search for secret material.
+files are not built yet.
 
 ## Command
 
@@ -32,6 +33,14 @@ reads it, it declares the zone it is named after (`public`, `private`,
 `confidential`), with a `label` and a `why` that are not blank and no other
 field. Not every zone has to be declared.
 
+Every file under `DIR` is searched first, also one no other rule covers, for
+private keys, the token forms of GitHub, GitLab, Slack, AWS, Google, Stripe and
+`sk-` API keys, signed tokens, bearer headers and passwords inside an address.
+A secret of another shape is not found. An entry of `DIR` passes as one rule
+`secrets/<entry>`; each file that holds a shape fails as `secrets/<file>`, and a
+name that has a shape itself is not printed. A symbolic link is neither followed
+nor passed.
+
 This repository's own set is `fixtures/`:
 
 ```sh
@@ -42,7 +51,7 @@ caic check --family-dir fixtures --json
 |---|---|
 | `0` | every rule passed |
 | `1` | a rule failed |
-| `2` | no verdict: usage or IO error (a repeated flag included), an entry no rule covers, or nothing to check |
+| `2` | no verdict: usage or IO error (a repeated flag included), an entry no rule covers, or nothing to check; a secret found beside it is still exit `1` |
 
 `--json` prints the report of `schemas/conformance-report.schema.json`
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,

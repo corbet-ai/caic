@@ -139,6 +139,7 @@ dependencies = [
  "anyhow",
  "caiz",
  "jsonschema",
+ "regex",
  "serde",
  "serde_json",
  "tempfile",

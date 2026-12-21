@@ -61,6 +61,49 @@ fn failed_rules(out: &Output) -> Vec<String> {
         .collect()
 }
 
+/// A token of a known shape, put together so that this file does not hold one.
+fn token() -> String {
+    ["gh", "p_", &"B".repeat(36)].concat()
+}
+
+#[test]
+fn a_secret_in_any_file_fails_and_is_not_repeated() {
+    let (dir, contract) = copy_of_fixtures();
+    let zone = dir.path().join("zones").join("private.toml");
+    let text = std::fs::read_to_string(&zone).unwrap();
+    std::fs::write(&zone, format!("{text}# {}\n", token())).unwrap();
+    let out = check(dir.path());
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert_eq!(failed_rules(&out), ["caiz secrets/zones/private.toml"]);
+
+    // A file no rule covers, deep down, with the token also as its name.
+    std::fs::create_dir(contract.join("old")).unwrap();
+    std::fs::write(contract.join("old").join(token()), "nothing").unwrap();
+    std::fs::write(dir.path().join("notes"), token()).unwrap();
+    let out = check(dir.path());
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert_eq!(
+        failed_rules(&out),
+        [
+            "cai secrets/notes",
+            "cai secrets/work-contract/old/<secret-shaped name>",
+            "caiz secrets/zones/private.toml",
+        ]
+    );
+    for stream in [&out.stdout, &out.stderr] {
+        assert!(!String::from_utf8_lossy(stream).contains(&token()));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_is_neither_followed_nor_passed() {
+    let (dir, _) = copy_of_fixtures();
+    std::os::unix::fs::symlink(fixtures(), dir.path().join("zones").join("x.toml")).unwrap();
+    let out = check(dir.path());
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+}
+
 #[test]
 fn version_names_the_crate_version() {
     let out = caic(&["--version"]);
@@ -78,8 +121,8 @@ fn repository_fixtures_pass_every_rule() {
     let report = report(&out);
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
-    // Two examples per message, two for slice_closed, and the three zones.
-    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 5);
+    // Two examples per message, two for slice_closed, three zones and two secret rules.
+    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 7);
     assert_eq!(report["failed"], 0);
 }
 
@@ -191,10 +234,10 @@ fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 2);
+    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 3);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 3);
+    assert_eq!(report(&out)["checked"], 4);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiv", "--json"]);
     assert_eq!(out.status.code(), Some(2), "{out:?}");
 }
