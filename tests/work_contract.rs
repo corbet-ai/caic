@@ -55,10 +55,14 @@ fn each_good_example_is_accepted_and_each_bad_one_is_one_repair_from_it() {
 }
 
 #[test]
-fn unknown_fields_are_accepted_and_unknown_versions_refused() {
+fn only_a_job_request_refuses_an_unknown_field_and_every_message_an_unknown_version() {
     for (message, _) in SCHEMAS {
         let extra = changed(message, |v| v["x_later"] = json!({"a": 1}));
-        assert!(accepts(message, &extra), "{message}");
+        assert_eq!(
+            accepts(message, &extra),
+            message != "job-request",
+            "{message}"
+        );
         let later = changed(message, |v| v["version"] = json!(2));
         assert!(!accepts(message, &later), "{message}");
         let none = changed(message, |v| remove(v, "", "version"));
@@ -266,5 +270,60 @@ fn reviews_is_optional_and_names_one_request() {
     assert!(with(json!("req-0000")));
     for bad in [json!(""), json!(" r"), json!(null), json!(["r"]), json!(1)] {
         assert!(!with(bad.clone()), "{bad}");
+    }
+}
+
+#[test]
+fn a_job_request_is_strict_at_every_depth() {
+    for pointer in ["", "/brief", "/workspace", "/price_limit"] {
+        let value = changed("job-request", |v| {
+            v.pointer_mut(pointer).unwrap()["x_later"] = json!(1)
+        });
+        assert!(!accepts("job-request", &value), "{pointer:?}");
+    }
+}
+
+#[test]
+fn requester_and_repository_are_optional_and_spelled_in_full() {
+    let with = |field: &str, value: Value| {
+        accepts("job-request", &changed("job-request", |v| v[field] = value))
+    };
+    for ok in ["ada@git.example.org", "a.b_c-1@forge.example", "x@a.io"] {
+        assert!(with("requested_by", json!(ok)), "{ok}");
+    }
+    for bad in [
+        "",
+        "ada",
+        "Ada@git.example.org",
+        "ada@Git.example.org",
+        "ada@localhost",
+        "@git.example.org",
+        "ada@git.example.org ",
+        "ada@@git.example.org",
+    ] {
+        assert!(!with("requested_by", json!(bad)), "{bad:?}");
+    }
+    for ok in [
+        "git.example.org/acme/widget",
+        "forge.example/Acme/.profile",
+        "a.io/o/r_1.x-y",
+    ] {
+        assert!(with("repository", json!(ok)), "{ok}");
+    }
+    for bad in [
+        "",
+        "acme/widget",
+        "git.example.org/widget",
+        "git.example.org/acme/widget/more",
+        "https://git.example.org/acme/widget",
+        "Git.example.org/acme/widget",
+        "git.example.org/acme/..",
+        "git.example.org/./widget",
+        "git.example.org/acme/wid get",
+    ] {
+        assert!(!with("repository", json!(bad)), "{bad:?}");
+    }
+    for field in ["requested_by", "repository"] {
+        assert!(!with(field, json!(null)), "{field}");
     }
 }

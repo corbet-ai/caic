@@ -5,13 +5,17 @@ one schema each. The examples live in `fixtures/work-contract/`, one accepted
 (`.good.json`) and one refused (`.bad.json`) per message; the refused one is the
 accepted one with a single field added, removed or changed.
 `outcome.slice-closed` is a second pair for a slice the factory gives up, the
-`job-request.price-*` pairs show each form of `price_limit` and `job-request.reviews`
-a review. They are meant to be
+`job-request.price-*` pairs show each form of `price_limit`, `job-request.reviews`
+a review, `job-request.requested-by` and `job-request.repository` the two spellings.
+They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
-Every message carries `version`; an unknown version is refused, an unknown field
-is accepted. The contract says such a field is *kept*: a schema cannot test that,
-so a passing check says nothing about it. Of a JSON key written twice, the last
+Every message carries `version`; an unknown version is refused. A job request
+decides what may be spent and who may see the work, so it is strict: an unknown
+field is refused, in `brief` and `workspace` too. A sender adds a new field only
+after every reader knows it. The three other messages accept an unknown field.
+The contract says such a field is *kept*: a schema cannot test that, so a passing
+check says nothing about it. Of a JSON key written twice, the last
 value counts and the check does not notice. The contract is a draft and has not
 carried a real order yet.
 
@@ -36,6 +40,10 @@ or `null` allows only what costs nothing extra (free, or paid by a plan already)
 `{"amount":"<decimal>","currency":"USD"}` allows at most that for this job; the
 word `"any"` allows any price. An offer whose price is unknown fits only `"any"`.
 `reviews` is optional: on a review, the `request_id` of the reviewed attempt.
+
+Two more fields of a job request are optional. `requested_by` is who asked, as
+`<login>@<forge host>` in lower case. `repository` is what the work is for, in
+full: `<forge host>/<org>/<repo>`, the host in lower case.
 
 ## Open questions
 

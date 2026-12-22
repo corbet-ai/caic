@@ -3,6 +3,7 @@
   "$id": "https://corbet.ch/schemas/cai/work-contract/job-request.schema.json",
   "title": "Job request (cida to cai)",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind", "tier",
     "wait", "zone", "exclude_makers", "exclude_sessions", "brief", "workspace"
@@ -42,8 +43,19 @@
       "type": "string",
       "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
     },
+    "requested_by": {
+      "description": "Who asked for the work: <login>@<forge host> in lower case.",
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+    },
+    "repository": {
+      "description": "The repository the work is for, in full: <forge host>/<org>/<repo>.",
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/[A-Za-z0-9._-]*[A-Za-z0-9_-][A-Za-z0-9._-]*/[A-Za-z0-9._-]*[A-Za-z0-9_-][A-Za-z0-9._-]*$"
+    },
     "brief": {
       "type": "object",
+      "additionalProperties": false,
       "required": ["path", "sha256"],
       "properties": {
         "path": { "type": "string", "minLength": 1 },
@@ -52,6 +64,7 @@
     },
     "workspace": {
       "type": "object",
+      "additionalProperties": false,
       "required": ["path", "base", "tip"],
       "properties": {
         "path": { "type": "string", "minLength": 1 },

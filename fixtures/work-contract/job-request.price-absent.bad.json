@@ -14,6 +14,5 @@
   "exclude_sessions": ["ses-0000"],
   "price_limit": "included",
   "brief": { "path": "briefs/slc-0001.md", "sha256": "25f7586263ec4aa877abb111e1fb3699c2445871e571dcf4984c00faac1cc54c" },
-  "workspace": { "path": "work/att-0001", "base": "1111111111111111111111111111111111111111", "tip": "" },
-  "x_note": "an unknown field is kept"
+  "workspace": { "path": "work/att-0001", "base": "1111111111111111111111111111111111111111", "tip": "" }
 }
