@@ -472,12 +472,20 @@ fn example_with(name: &str, pointer: &str, value: Value) -> Value {
 }
 
 #[test]
-fn an_input_path_stays_below_the_directory_of_the_brief() {
+fn an_input_path_has_one_spelling_and_stays_below_the_directory_of_the_brief() {
     let request = validator(SCHEMAS[0].1).unwrap();
     for (path, accepted) in [
         ("reference.png", true),
         ("inputs/a..b/reference.png", true),
         ("..reference.png", true),
+        (".hidden/a b/\u{fc}ber.png", true),
+        (".", false),
+        ("./reference.png", false),
+        ("inputs/./reference.png", false),
+        ("inputs//reference.png", false),
+        ("inputs/", false),
+        ("reference.png\n", false),
+        ("inputs/refer\nence.png", false),
         ("", false),
         ("..", false),
         ("../reference.png", false),

@@ -57,8 +57,9 @@ Without a checkout a build or a review carries `inputs`: the files the model is 
 besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words).
 An empty list says that the brief is all; leaving out both `workspace` and `inputs` is
 refused, except for a plan. The `path` of an input is relative to the directory of the
-brief and stays below it by its spelling (not absolute, no `..`); whoever opens it
-still has to look at links. The `zone` of the request covers the inputs. One job has
+brief and stays below it by its spelling; whoever opens it still has to look at links.
+It has one spelling only (no `.`, `..`, `//` or `/` at the end), so that two paths can
+be compared as text. The `zone` of the request covers the inputs. One job has
 one output, whose `media_type` the result may name.
 
 `usage.cost` is what the job cost on top of a plan already paid: a decimal string with
