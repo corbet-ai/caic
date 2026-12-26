@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": [
     "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind", "tier",
-    "wait", "zone", "exclude_makers", "exclude_sessions", "brief", "workspace"
+    "wait", "zone", "exclude_makers", "exclude_sessions", "brief"
   ],
   "properties": {
     "version": { "const": 1 },
@@ -43,6 +43,11 @@
       "type": "string",
       "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
     },
+    "after": {
+      "description": "The request_id of the attempt this one follows, as it was sent. Not a count of retries, and not what a review reviews (see reviews).",
+      "type": "string",
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
     "requested_by": {
       "description": "Who asked for the work: <login>@<forge host> in lower case.",
       "type": "string",
@@ -62,7 +67,28 @@
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     },
+    "inputs": {
+      "description": "Files the model is given besides the brief, such as reference images. An empty list says: none, the brief is all. The zone covers them too.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "media_type", "role"],
+        "properties": {
+          "path": {
+            "description": "Relative to the directory of the brief, with / between its parts; never absolute, no part is \"..\".",
+            "type": "string",
+            "pattern": "^[^/\\\\][^\\\\]*$",
+            "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+          },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "media_type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" },
+          "role": { "description": "What the file is for, in the sender's own words.", "type": "string", "minLength": 1 }
+        }
+      }
+    },
     "workspace": {
+      "description": "The checkout the work happens in. Required when repository is given.",
       "type": "object",
       "additionalProperties": false,
       "required": ["path", "base", "tip"],
@@ -74,6 +100,14 @@
     }
   },
   "allOf": [
+    {
+      "if": { "required": ["repository"] },
+      "then": { "required": ["workspace"] }
+    },
+    {
+      "if": { "required": ["step"], "properties": { "step": { "enum": ["build", "review"] } } },
+      "then": { "anyOf": [{ "required": ["workspace"] }, { "required": ["inputs"] }] }
+    },
     {
       "if": { "required": ["wait"], "properties": { "wait": { "const": "deadline-then-upgrade" } } },
       "then": { "required": ["deadline"] }

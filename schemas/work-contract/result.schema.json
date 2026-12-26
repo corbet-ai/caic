@@ -21,12 +21,29 @@
       "required": ["path", "sha256"],
       "properties": {
         "path": { "type": "string", "minLength": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "media_type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" }
       }
     },
     "usage": {
       "type": "object",
-      "description": "Tokens in, out and cached, and cost; the field names are not defined yet."
+      "description": "Tokens in, out and cached, and cost; only the form of cost is settled.",
+      "properties": {
+        "cost": {
+          "description": "What this job cost on top of a plan already paid. Null: nothing was reported. The amount 0: it was free. The two are never mixed.",
+          "anyOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["amount", "currency"],
+              "properties": {
+                "amount": { "type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$" },
+                "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+              }
+            }
+          ]
+        }
+      }
     }
   },
   "if": { "required": ["execution"], "properties": { "execution": { "const": "completed" } } },

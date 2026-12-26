@@ -221,7 +221,7 @@ fn repository_fixtures_pass_every_rule() {
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
     // Two examples per message and per further pair, three zones and two secret rules.
-    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 21);
+    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 35);
     assert_eq!(report["failed"], 0);
 }
 
@@ -333,7 +333,7 @@ fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 17);
+    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 31);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     assert_eq!(report(&out)["checked"], 4);
@@ -460,5 +460,65 @@ fn a_wrong_zone_file_fails_its_rule_without_echoing_it() {
         for stream in [&out.stdout, &out.stderr] {
             assert!(!String::from_utf8_lossy(stream).contains(secret), "{text}");
         }
+    }
+}
+
+/// The good example `name` with the value at `pointer` replaced.
+fn example_with(name: &str, pointer: &str, value: Value) -> Value {
+    let path = fixtures().join("work-contract").join(name);
+    let mut example: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    *example.pointer_mut(pointer).unwrap() = value;
+    example
+}
+
+#[test]
+fn an_input_path_stays_below_the_directory_of_the_brief() {
+    let request = validator(SCHEMAS[0].1).unwrap();
+    for (path, accepted) in [
+        ("reference.png", true),
+        ("inputs/a..b/reference.png", true),
+        ("..reference.png", true),
+        ("", false),
+        ("..", false),
+        ("../reference.png", false),
+        ("inputs/../../reference.png", false),
+        ("inputs/..", false),
+        ("/reference.png", false),
+        ("\\\\host\\reference.png", false),
+        ("inputs\\..\\reference.png", false),
+    ] {
+        let example = example_with(
+            "job-request.inputs.good.json",
+            "/inputs/0/path",
+            path.into(),
+        );
+        assert_eq!(request.is_valid(&example), accepted, "{path:?}");
+    }
+}
+
+#[test]
+fn a_cost_is_an_amount_with_its_currency_or_null() {
+    let result = validator(SCHEMAS[2].1).unwrap();
+    for (cost, accepted) in [
+        (Value::Null, true),
+        (serde_json::json!({"amount": "0", "currency": "USD"}), true),
+        (
+            serde_json::json!({"amount": "1.20", "currency": "EUR"}),
+            true,
+        ),
+        (serde_json::json!({"amount": "1.20"}), false),
+        (
+            serde_json::json!({"amount": "-1", "currency": "USD"}),
+            false,
+        ),
+        (
+            serde_json::json!({"amount": null, "currency": "USD"}),
+            false,
+        ),
+        (serde_json::json!("0"), false),
+        (serde_json::json!(0), false),
+    ] {
+        let example = example_with("result.cost.good.json", "/usage/cost", cost.clone());
+        assert_eq!(result.is_valid(&example), accepted, "{cost}");
     }
 }

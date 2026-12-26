@@ -7,6 +7,9 @@ accepted one with a single field added, removed or changed.
 `outcome.slice-closed` is a second pair for a slice the factory gives up, the
 `job-request.price-*` pairs show each form of `price_limit`, `job-request.reviews`
 a review, `job-request.requested-by` and `job-request.repository` the two spellings.
+`job-request.after`, `.inputs`, `.brief-only`, `.repository-workspace` and `.plan-alone`
+show the rules for a follow-up and for work outside a repository, `result.cost` and
+`result.media-type` the two fields a result gained for it.
 They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
@@ -45,6 +48,23 @@ Two more fields of a job request are optional. `requested_by` is who asked, as
 `<login>@<forge host>` in lower case. `repository` is what the work is for, in
 full: `<forge host>/<org>/<repo>`, the host in lower case.
 
+`after` is optional: the `request_id` of the attempt this one follows. It is not a
+count, and not `reviews`. The ids stay as they were sent. That `after` names another
+attempt than the request itself is not tested.
+
+Work is not always in a repository. With `repository` the `workspace` is required.
+Without a checkout a build or a review carries `inputs`: the files the model is given
+besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words).
+An empty list says that the brief is all; leaving out both `workspace` and `inputs` is
+refused, except for a plan. The `path` of an input is relative to the directory of the
+brief and stays below it by its spelling (not absolute, no `..`); whoever opens it
+still has to look at links. The `zone` of the request covers the inputs. One job has
+one output, whose `media_type` the result may name.
+
+`usage.cost` is what the job cost on top of a plan already paid: a decimal string with
+its currency, never a number. `null` means that nothing was reported, `"0"` that it was
+free.
+
 ## Open questions
 
 Where the contract does not settle a point, the schema does not constrain it,
@@ -57,10 +77,10 @@ given here.
 | 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
 | 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path |
 | 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
-| 6 | What are the field names of `workspace`? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
+| 6 | What are the field names of `workspace`, where it is given? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
 | 7 | Which of `maker`, `model`, `session_id`, `output`, `usage` exist when `execution` is not `completed`? | required only when `completed` |
 | 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |
-| 9 | What are the field names and types inside `usage`? Does cost carry a currency? What if the harness reports nothing? | any object; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`, `cost`) |
+| 9 | What are the field names and types of the tokens inside `usage`? (`cost` is settled, see above.) | any; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`) |
 | 10 | "There is no landed, fixed or good" in a result, yet unknown fields are kept: is a result carrying one refused? | accepted |
 | 11 | May `review` and `check` be absent, as for an attempt that failed before them? What does the outcome of a review or plan attempt say about landing? | both optional, as in `caie`; always exactly one of commit or reason |
 | 12 | Rule 2 waits for a "start notice": which message is it? | none defined |
