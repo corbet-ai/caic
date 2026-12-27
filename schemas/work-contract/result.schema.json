@@ -11,7 +11,7 @@
     "request_id": { "type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
     "job_id": { "type": "string", "minLength": 1 },
     "execution": { "enum": ["completed", "failed", "timed_out", "cancelled", "no_offer"] },
-    "failure_class": { "enum": ["transport", "quota", "auth", "harness", "none"] },
+    "failure_class": { "enum": ["transport", "quota", "auth", "harness", "refused", "none"] },
     "retry_after": { "type": "string", "format": "date-time" },
     "maker": { "type": "string", "minLength": 1 },
     "model": { "type": "string", "minLength": 1 },
@@ -23,6 +23,25 @@
         "path": { "type": "string", "minLength": 1 },
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "media_type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" }
+      }
+    },
+    "outputs": {
+      "description": "The files a request with want gets back, in the order's own folder.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "sha256", "media_type", "size"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "media_type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" },
+          "size": { "description": "Bytes.", "type": "integer", "minimum": 1 },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "seconds": { "type": "number", "exclusiveMinimum": 0 },
+          "seed": { "description": "Only where the model took one.", "type": "integer", "minimum": 0 }
+        }
       }
     },
     "usage": {
@@ -47,5 +66,8 @@
     }
   },
   "if": { "required": ["execution"], "properties": { "execution": { "const": "completed" } } },
-  "then": { "required": ["maker", "model", "session_id", "output", "usage"] }
+  "then": {
+    "required": ["maker", "model", "session_id", "usage"],
+    "anyOf": [{ "required": ["output"] }, { "required": ["outputs"] }]
+  }
 }

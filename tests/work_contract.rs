@@ -16,7 +16,7 @@ fn read(message: &str, side: &str) -> Value {
 fn accepts(message: &str, value: &Value) -> bool {
     let (_, schema) = SCHEMAS
         .iter()
-        .find(|(name, _)| *name == message)
+        .find(|(name, _)| Some(*name) == message.split('.').next())
         .expect("known message");
     validator(schema).unwrap().is_valid(value)
 }
@@ -347,4 +347,51 @@ fn bot_requester_logins_match_caia_serves() {
     ] {
         assert!(!with(bad), "{bad}");
     }
+}
+
+/// An order for files: strict like the rest of the request, and answered by `outputs`.
+#[test]
+fn an_order_for_files_says_what_it_wants_and_gets_files_back() {
+    let with =
+        |edit: &dyn Fn(&mut Value)| accepts("job-request.want", &changed("job-request.want", edit));
+    assert!(with(&|_| {}));
+    assert!(with(
+        &|v| v["want"] = json!({"media_types": ["image/png"], "count": 3})
+    ));
+    for (field, bad) in [
+        ("media_types", json!([])),
+        ("media_types", json!(["png"])),
+        ("count", json!(0)),
+        ("aspect", json!("0:9")),
+        ("min_width", json!(0.5)),
+        ("seconds", json!(0)),
+        ("tempo", json!("fast")),
+        ("sound", json!("yes")),
+        ("language", json!("English, please")),
+        ("colour", json!("red")),
+    ] {
+        assert!(!with(&|v| v["want"][field] = bad.clone()), "{field}: {bad}");
+    }
+    for field in ["media_types", "count"] {
+        assert!(!with(&|v| remove(v, "/want", field)), "{field}");
+    }
+    assert!(!with(&|v| v["seed"] = json!(-1)));
+    assert!(!with(&|v| v["model"] = json!("")));
+
+    let result =
+        |edit: &dyn Fn(&mut Value)| accepts("result.outputs", &changed("result.outputs", edit));
+    assert!(result(&|_| {}));
+    // Neither text nor a file: nothing was completed.
+    assert!(!result(&|v| remove(v, "", "outputs")));
+    assert!(!result(&|v| v["outputs"] = json!([])));
+    for field in ["path", "sha256", "media_type", "size"] {
+        assert!(!result(&|v| remove(v, "/outputs/0", field)), "{field}");
+    }
+    assert!(accepts(
+        "result",
+        &changed("result", |v| {
+            v["execution"] = json!("failed");
+            v["failure_class"] = json!("refused");
+        })
+    ));
 }

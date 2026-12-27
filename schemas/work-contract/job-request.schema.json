@@ -87,6 +87,49 @@
         }
       }
     },
+    "model": {
+      "description": "Exactly this model or no_offer, never another. Absent: cai chooses.",
+      "type": "string",
+      "minLength": 1
+    },
+    "seed": {
+      "description": "Start value for a model that takes one; the result says whether it was taken.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "want": {
+      "description": "Files the job must hand back, for pictures, sound and film. Absent: the answer is text. A wish no offer can meet gives no_offer, it is never dropped in silence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["media_types", "count"],
+      "properties": {
+        "media_types": {
+          "description": "The accepted ones; any of them will do.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" }
+        },
+        "count": { "type": "integer", "minimum": 1 },
+        "aspect": {
+          "description": "The shape, width:height, such as 16:9. Checked on the finished file.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"
+        },
+        "min_width": { "description": "The fewest pixels that will do.", "type": "integer", "minimum": 1 },
+        "width": { "description": "Exactly this many pixels.", "type": "integer", "minimum": 1 },
+        "height": { "description": "Exactly this many pixels.", "type": "integer", "minimum": 1 },
+        "seconds": { "description": "Length of sound or film.", "type": "number", "exclusiveMinimum": 0 },
+        "tempo": { "description": "Beats per minute.", "type": "number", "exclusiveMinimum": 0 },
+        "sound": { "description": "Film: true with sound of its own, false silent.", "type": "boolean" },
+        "language": {
+          "description": "Of speech or song, as a BCP 47 tag.",
+          "type": "string",
+          "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+        },
+        "voice": { "type": "string", "minLength": 1 }
+      }
+    },
     "workspace": {
       "description": "The checkout the work happens in. Required when repository is given.",
       "type": "object",

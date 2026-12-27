@@ -9,7 +9,8 @@ accepted one with a single field added, removed or changed.
 a review, `job-request.requested-by` and `job-request.repository` the two spellings.
 `job-request.after`, `.inputs`, `.brief-only`, `.repository-workspace` and `.plan-alone`
 show the rules for a follow-up and for work outside a repository, `result.cost` and
-`result.media-type` the two fields a result gained for it.
+`result.media-type` the two fields a result gained for it. `job-request.want` and
+`result.outputs` show an order for files.
 They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
@@ -59,8 +60,19 @@ An empty list says that the brief is all; leaving out both `workspace` and `inpu
 refused, except for a plan. The `path` of an input is relative to the directory of the
 brief and stays below it by its spelling; whoever opens it still has to look at links.
 It has one spelling only (no `.`, `..`, `//` or `/` at the end), so that two paths can
-be compared as text. The `zone` of the request covers the inputs. One job has
-one output, whose `media_type` the result may name.
+be compared as text. The `zone` of the request covers the inputs. A job without `want`
+has one output, whose `media_type` the result may name.
+
+Pictures, sound and film are ordered with `want`: the accepted `media_types`, the
+`count`, and what applies of `aspect`, `min_width`, `width`, `height`, `seconds`,
+`tempo`, `sound`, `language` and `voice`. The description of the work is the `brief`;
+other files come as `inputs`, with roles such as `reference`, `mask`, `first-frame`,
+`last-frame`, `source` or `lyrics`. A wish no offer can meet gives `no_offer`. Where a
+model takes a wish in words only, the finished file is checked against it as far as it
+can be measured; a file that misses it is a failed attempt, not a success with a
+remark. The files come back in `outputs`, each with its size and SHA-256. `model` asks
+for exactly that model. The failure class `refused` says that the vendor's filter
+turned the content down.
 
 `usage.cost` is what the job cost on top of a plan already paid: a decimal string with
 its currency, never a number. `null` means that nothing was reported, `"0"` that it was
