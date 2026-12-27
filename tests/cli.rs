@@ -198,9 +198,13 @@ fn a_name_of_a_secret_shape_is_a_finding_and_is_printed_nowhere() {
 #[test]
 fn a_link_is_neither_followed_nor_passed() {
     let (dir, _) = copy_of_fixtures();
-    std::os::unix::fs::symlink(fixtures(), dir.path().join("zones").join("x.toml")).unwrap();
+    let link = dir.path().join("zones").join("public.toml");
+    std::fs::remove_file(&link).unwrap();
+    std::os::unix::fs::symlink(fixtures().join("zones").join("public.toml"), &link).unwrap();
     let out = check(dir.path());
     assert_eq!(out.status.code(), Some(2), "{out:?}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("not a plain file"), "{err}");
 }
 
 #[test]

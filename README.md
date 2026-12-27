@@ -30,14 +30,14 @@ that field's. A message may have further pairs, `<message>.<case>.good.json` and
 
 `DIR/zones/` holds one `<zone>.toml` per declared zone, one rule each: `caiz`
 reads it, it declares the zone it is named after (`public`, `private`,
-`confidential`), with a `label` and a `why` that are not blank and no other
-field. Not every zone has to be declared.
+`confidential`), with optional `id`, a `label` and a `why` that are not blank,
+and no other field. Not every zone has to be declared.
 
 Every file under `DIR` is searched first, also one no other rule covers, for
 private keys, the token forms of GitHub, GitLab, Slack, AWS, Google, Stripe and
 `sk-` API keys, signed tokens, bearer headers and passwords inside an address.
 A secret of another shape is not found. An entry of `DIR` passes as one rule
-`secrets/<entry>`; each file that holds a shape fails as `secrets/<file>`. A
+`secrets/<entry>`; each matching path fails as `secrets/<path>`. A
 name of a shape, of a file or a directory, is a finding itself and is printed
 nowhere, neither in a rule nor in an error. A symbolic link is neither followed
 nor passed. Text in UTF-16, compressed or otherwise encoded is not searched.
@@ -52,15 +52,15 @@ caic check --family-dir fixtures --json
 |---|---|
 | `0` | every rule passed |
 | `1` | a rule failed |
-| `2` | no verdict: usage or IO error (a repeated flag included), an entry no rule covers, or nothing to check; a secret found beside it is still exit `1` |
+| `2` | no verdict: usage or IO error (a repeated flag included), an entry no rule covers, or nothing to check; a reported secret beside it is still exit `1` |
 
 `--json` prints the report of `schemas/conformance-report.schema.json`
 (`schema_version`, `ok`, `checked`, `failed`, `results` of `letter`, `rule`,
 `pass`). A report and an error message name files and rules, never what a file
 contains. `--letter` keeps the rules of one letter: `caiz` for the zones; the
 work contract counts as `cai`, and so does a secret outside `zones/`. The secret
-findings are narrowed the same way: that letter's files are searched and
-reported, and a pass with `--letter` says nothing about the others' files.
+findings are narrowed the same way: every file is searched, only that letter's
+results are kept, and a pass with `--letter` says nothing about the others' files.
 
 The schemas are built into the program. It reads the files it is given and
 nothing else, and needs no network.

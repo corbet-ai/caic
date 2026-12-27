@@ -74,9 +74,9 @@ remark. The files come back in `outputs`, each with its size and SHA-256. `model
 for exactly that model. The failure class `refused` says that the vendor's filter
 turned the content down.
 
-`usage.cost` is what the job cost on top of a plan already paid: a decimal string with
-its currency, never a number. `null` means that nothing was reported, `"0"` that it was
-free.
+`usage.cost` is what the job cost on top of a plan already paid: `null` (nothing
+reported) or `{"amount":"<decimal>","currency":"<ISO>"}`, never a number. An `amount`
+of `"0"` means it was free.
 
 ## Open questions
 
@@ -88,10 +88,10 @@ given here.
 |---|---|---|
 | 1 | What type and value is `version`? | integer `1` |
 | 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
-| 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path |
+| 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path (relative for `inputs[].path`) |
 | 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
 | 6 | What are the field names of `workspace`, where it is given? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
-| 7 | Which of `maker`, `model`, `session_id`, `output`, `usage` exist when `execution` is not `completed`? | required only when `completed` |
+| 7 | Which of `maker`, `model`, `session_id`, `output`/`outputs`, `usage` exist when `execution` is not `completed`? | required only when `completed` (`output` or `outputs`) |
 | 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |
 | 9 | What are the field names and types of the tokens inside `usage`? (`cost` is settled, see above.) | any; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`) |
 | 10 | "There is no landed, fixed or good" in a result, yet unknown fields are kept: is a result carrying one refused? | accepted |
@@ -102,4 +102,4 @@ given here.
 | 15 | A review job's verdict is only in `output`: what is the required format of that answer? | not covered |
 | 16 | May a report carry fields named `event` or `ts`? `caie` uses both for its journal line and refuses a report whose `event` is not `outcome` or whose `ts` is not a whole number. | accepted |
 | 17 | The request's `item_id` is "returned unchanged", but no other message lists it: which ones carry it? | neither required nor named in receipt, result or outcome |
-| 18 | What form does a commit id take? A verdict is bound to one exact commit. | outcome: a full id, as in `caie`; `workspace` `base` and `tip` of a request: any string (`main` is accepted) |
+| 18 | What form does a commit id take? A verdict is bound to one exact commit. | outcome: a full id, as in `caie`; `workspace` `base` and `tip` of a request: not checked as commit ids (`main` is accepted; `base` and review `tip` non-empty, build `tip` `""`) |
