@@ -530,3 +530,20 @@ fn a_cost_is_an_amount_with_its_currency_or_null() {
         assert_eq!(result.is_valid(&example), accepted, "{cost}");
     }
 }
+
+#[test]
+fn url_password_and_slash_bearer_are_redacted_in_errors() {
+    let url = ["postgres://app:", "hunter2@db"].concat();
+    let out = caic(&["check", "--family-dir", &url]);
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!err.contains("hunter2"), "{err}");
+    assert!(err.contains("<secret-shaped name>"), "{err}");
+
+    let bearer = ["Bear", "er aaaaaaaaaa/bbbbbbbbbb"].concat();
+    let out = caic(&["check", "--family-dir", &bearer]);
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(!err.contains("aaaaaaaaaa/bbbbbbbbbb"), "{err}");
+    assert!(err.contains("<secret-shaped name>"), "{err}");
+}

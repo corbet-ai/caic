@@ -58,12 +58,18 @@ pub(crate) fn check(dir: &Path, names: &[String]) -> Result<Vec<RuleResult>> {
     Ok(results)
 }
 
-/// `text`, a rule name or an error message, with every path component of a secret shape
-/// left out: nothing that is printed may repeat such a name.
+/// `text`, a rule name or an error message, with every path component and every other
+/// part of a secret shape left out: nothing that is printed may repeat one.
 pub(crate) fn redacted(text: &str) -> Result<String> {
     let shapes = shapes()?;
     let parts: Vec<String> = text.split('/').map(|part| shown(&shapes, part)).collect();
-    Ok(parts.join("/"))
+    let mut out = parts.join("/");
+    // Some shapes hold a `/` themselves, as a password in an address does.
+    for shape in SHAPES {
+        let shape = regex::Regex::new(shape).context("the secret shapes do not compile")?;
+        out = shape.replace_all(&out, HIDDEN).into_owned();
+    }
+    Ok(out)
 }
 
 fn shapes() -> Result<RegexSet> {

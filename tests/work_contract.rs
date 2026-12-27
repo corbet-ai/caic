@@ -327,3 +327,24 @@ fn requester_and_repository_are_optional_and_spelled_in_full() {
         assert!(!with(field, json!(null)), "{field}");
     }
 }
+
+#[test]
+fn bot_requester_logins_match_caia_serves() {
+    let with = |value: &str| {
+        accepts(
+            "job-request",
+            &changed("job-request", |v| v["requested_by"] = json!(value)),
+        )
+    };
+    for ok in ["renovate[bot]@git.example.org", "x[bot]@a.io"] {
+        assert!(with(ok), "{ok}");
+    }
+    for bad in [
+        "[bot]@git.example.org",
+        "ada[bot][bot]@git.example.org",
+        "ada[Bot]@git.example.org",
+        "ada.[bot]@git.example.org",
+    ] {
+        assert!(!with(bad), "{bad}");
+    }
+}

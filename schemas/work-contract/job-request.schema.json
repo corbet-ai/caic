@@ -49,9 +49,9 @@
       "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
     },
     "requested_by": {
-      "description": "Who asked for the work: <login>@<forge host> in lower case.",
+      "description": "Who asked for the work: <login>@<forge host> in lower case (a bot's login ends in [bot]).",
       "type": "string",
-      "pattern": "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+      "pattern": "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?(\\[bot\\])?@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
     },
     "repository": {
       "description": "The repository the work is for, in full: <forge host>/<org>/<repo>.",
