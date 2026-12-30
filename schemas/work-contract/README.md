@@ -66,7 +66,8 @@ has one output, whose `media_type` the result may name.
 
 Pictures, sound and film are ordered with `want`: the accepted `media_types`, the
 `count`, and what applies of `aspect`, `min_width`, `width`, `height`, `seconds`,
-`tempo`, `sound`, `language` and `voice`. The description of the work is the `brief`;
+`tempo`, `sound`, `language` and `voice`. Without it an order for such a kind is refused:
+the words of its model would pass for the picture. The description of the work is the `brief`;
 other files come as `inputs`, with roles such as `reference`, `mask`, `first-frame`,
 `last-frame`, `source` or `lyrics`. A wish no offer can meet gives `no_offer`. Where a
 model takes a wish in words only, the finished file is checked against it as far as it

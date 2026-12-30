@@ -5,7 +5,7 @@
   "slice_id": "slc-0001",
   "item_id": "att-0001",
   "step": "build",
-  "kind": "text-to-image",
+  "kind": "text-generation",
   "tier": null,
   "wait": "deadline-then-upgrade",
   "deadline": "2027-01-01T12:00:00Z",
