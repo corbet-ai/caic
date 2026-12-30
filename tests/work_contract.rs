@@ -412,3 +412,64 @@ fn an_order_for_files_says_what_it_wants_and_gets_files_back() {
         })
     ));
 }
+
+/// Whoever wrote a request has to learn which field is wrong, not only that one is.
+#[test]
+fn a_fault_names_the_field_and_what_belongs_there() {
+    let good: serde_json::Value = serde_json::from_str(include_str!(
+        "../fixtures/work-contract/job-request.good.json"
+    ))
+    .unwrap();
+    let faults = |change: &dyn Fn(&mut serde_json::Value)| {
+        let mut request = good.clone();
+        change(&mut request);
+        caic::work_contract::faults("job-request", &request).unwrap()
+    };
+    assert_eq!(faults(&|_| ()), Vec::<String>::new());
+
+    let missing = faults(&|r| {
+        r.as_object_mut().unwrap().remove("zone");
+    });
+    assert_eq!(missing, [r#""zone" is a required property"#]);
+
+    let zone = faults(&|r| r["zone"] = "secret".into());
+    assert_eq!(
+        zone,
+        [r#"zone: "secret" is not one of "public", "private" or "confidential""#]
+    );
+
+    let hash = faults(&|r| r["brief"]["sha256"] = "abc".into());
+    assert_eq!(hash.len(), 1);
+    assert!(
+        hash[0].starts_with(r#"brief.sha256: "abc" does not match"#),
+        "{hash:?}"
+    );
+
+    let input = faults(&|r| {
+        r["inputs"] = serde_json::json!([
+            {"path": "/etc/hosts", "sha256": "0".repeat(64), "media_type": "text/plain", "role": "x"}
+        ]);
+    });
+    assert_eq!(
+        input,
+        [concat!(
+            r#"inputs.0.path: "/etc/hosts" does not fit. Relative to the directory of the brief, in "#,
+            r#"its one plain spelling: parts joined by one /, no part empty, "." or "..", no "#,
+            "backslash, no control character."
+        )]
+    );
+
+    let bare = faults(&|r| {
+        r["step"] = "build".into();
+        for field in ["workspace", "repository", "inputs", "reviews"] {
+            r.as_object_mut().unwrap().remove(field);
+        }
+    });
+    assert_eq!(bare, ["needs workspace or inputs"]);
+
+    // Long text is cut, whatever stands in it.
+    let long = faults(&|r| r["wait"] = "x".repeat(500).into());
+    assert!(long.iter().all(|line| line.len() < 200), "{long:?}");
+
+    assert!(caic::work_contract::faults("letter", &good).is_err());
+}

@@ -6,7 +6,8 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use anyhow::{Context, Result, bail};
-use jsonschema::Validator;
+use jsonschema::error::ValidationErrorKind;
+use jsonschema::{ValidationError, Validator};
 use serde_json::Value;
 
 use crate::{RuleResult, entry_names};
@@ -41,6 +42,79 @@ pub fn validator(schema: &str) -> Result<Validator> {
         .should_validate_formats(true)
         .build(&schema)
         .map_err(|err| anyhow::anyhow!("schema does not compile: {err}"))
+}
+
+/// How much of a value a fault repeats, in characters.
+const SHOWN: usize = 60;
+
+/// What speaks against `value` as the message `name` (the names of [`SCHEMAS`]), one line per
+/// fault: the field, then what is wrong with it. Empty when the message is valid.
+pub fn faults(name: &str, value: &Value) -> Result<Vec<String>> {
+    let (_, schema) = SCHEMAS
+        .iter()
+        .find(|(known, _)| *known == name)
+        .with_context(|| format!("there is no message {name:?}"))?;
+    let validator = validator(schema)?;
+    let schema: Value = serde_json::from_str(schema).context("schema is not JSON")?;
+    Ok(validator
+        .iter_errors(value)
+        .map(|error| {
+            let field = error.instance_path().as_str().trim_start_matches('/');
+            let what = fault(&schema, &error);
+            if field.is_empty() {
+                what
+            } else {
+                format!("{}: {what}", field.replace('/', "."))
+            }
+        })
+        .collect())
+}
+
+fn fault(schema: &Value, error: &ValidationError<'_>) -> String {
+    let shown = shown(error.instance());
+    let plain = || error.masked_with(shown.as_str()).to_string();
+    match error.kind() {
+        // A pattern tells a person little. Where the schema says in words what belongs there,
+        // those words answer.
+        ValidationErrorKind::Pattern { .. } | ValidationErrorKind::Not { .. } => {
+            match meaning(schema, error) {
+                Some(words) => format!("{shown} does not fit. {words}"),
+                None => plain(),
+            }
+        }
+        ValidationErrorKind::AnyOf { context } => {
+            let required = context.iter().map(|branch| match branch.as_slice() {
+                [only] => match only.kind() {
+                    ValidationErrorKind::Required { property } => property.as_str(),
+                    _ => None,
+                },
+                _ => None,
+            });
+            if let Some(names) = required.collect::<Option<Vec<_>>>() {
+                return format!("needs {}", names.join(" or "));
+            }
+            match meaning(schema, error) {
+                Some(words) => format!("{shown} does not fit. {words}"),
+                None => plain(),
+            }
+        }
+        _ => plain(),
+    }
+}
+
+/// What the schema says in words about the field a fault stands at.
+fn meaning<'s>(schema: &'s Value, error: &ValidationError<'_>) -> Option<&'s str> {
+    let (field, _keyword) = error.schema_path().as_str().rsplit_once('/')?;
+    schema.pointer(field)?.get("description")?.as_str()
+}
+
+/// The value as it was written, cut short: a request can hold long text.
+fn shown(value: &Value) -> String {
+    let whole = value.to_string();
+    match whole.char_indices().nth(SHOWN) {
+        Some((end, _)) => format!("{}...", &whole[..end]),
+        None => whole,
+    }
 }
 
 /// Two rules per pair of examples: every message has `<message>.good.json` and
