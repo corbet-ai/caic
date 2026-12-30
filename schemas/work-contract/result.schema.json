@@ -12,6 +12,11 @@
     "job_id": { "type": "string", "minLength": 1 },
     "execution": { "enum": ["completed", "failed", "timed_out", "cancelled", "no_offer"] },
     "failure_class": { "enum": ["transport", "quota", "auth", "harness", "refused", "none"] },
+    "reason": {
+      "description": "Why the job did not complete, in one line and in cai's own words: nothing the model or its program wrote is in it. A file that missed a wish: the wish, what was measured and what was wanted.",
+      "type": "string",
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
     "retry_after": { "type": "string", "format": "date-time" },
     "maker": { "type": "string", "minLength": 1 },
     "model": { "type": "string", "minLength": 1 },

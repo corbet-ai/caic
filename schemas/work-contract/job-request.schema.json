@@ -5,7 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind", "tier",
+    "version", "request_id", "order_id", "slice_id", "item_id", "step", "kind",
     "wait", "zone", "exclude_makers", "exclude_sessions", "brief"
   ],
   "properties": {
@@ -16,7 +16,10 @@
     "item_id": { "type": "string", "minLength": 1 },
     "step": { "enum": ["build", "review", "plan"] },
     "kind": { "type": "string" },
-    "tier": { "type": "string" },
+    "tier": {
+      "description": "One of the tiers the kind has. Absent or empty: the kind's default tier.",
+      "type": "string"
+    },
     "wait": { "enum": ["now-any-tier", "this-tier-wait", "deadline-then-upgrade"] },
     "deadline": { "type": "string", "format": "date-time" },
     "zone": { "enum": ["public", "private", "confidential"] },

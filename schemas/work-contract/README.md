@@ -10,7 +10,8 @@ a review, `job-request.requested-by` and `job-request.repository` the two spelli
 `job-request.after`, `.inputs`, `.brief-only`, `.repository-workspace` and `.plan-alone`
 show the rules for a follow-up and for work outside a repository, `result.cost` and
 `result.media-type` the two fields a result gained for it. `job-request.want` and
-`result.outputs` show an order for files.
+`result.outputs` show an order for files, `job-request.no-tier` an order that leaves the
+tier to `cai`, and `result.reason` a job that did not complete and says why.
 They are meant to be
 the same files on both sides: a change to a message changes both or neither.
 
@@ -74,6 +75,15 @@ remark. The files come back in `outputs`, each with its size and SHA-256. `model
 for exactly that model. The failure class `refused` says that the vendor's filter
 turned the content down.
 
+`tier` may be absent or empty: then the default tier of the kind counts, as if it had
+been named.
+
+`reason` says in one line why a job did not complete. It is for whoever has to change the
+order or to look further; a program decides by `execution` and `failure_class`. For a file
+that missed a wish it names every wish missed, with what was measured and what was wanted
+(`aspect: 864x1152, wanted 4:5`). It is in the words of `cai`: nothing the model or its
+program wrote is repeated, so it can be shown and stored like any other field.
+
 `usage.cost` is what the job cost on top of a plan already paid: `null` (nothing
 reported) or `{"amount":"<decimal>","currency":"<ISO>"}`, never a number. An `amount`
 of `"0"` means it was free.
@@ -89,7 +99,7 @@ given here.
 | 1 | What type and value is `version`? | integer `1` |
 | 3 | Which time format do `deadline` and `retry_after` use? | RFC 3339 |
 | 4 | How is `sha256` written? Are `path` values absolute, and on which machine? | 64 lowercase hex digits; any non-empty path (relative for `inputs[].path`) |
-| 5 | Are `kind`, `tier`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? | required, may be empty |
+| 5 | Are `kind`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? (`tier` is settled, see above.) | required, may be empty |
 | 6 | What are the field names of `workspace`, where it is given? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
 | 7 | Which of `maker`, `model`, `session_id`, `output`/`outputs`, `usage` exist when `execution` is not `completed`? | required only when `completed` (`output` or `outputs`) |
 | 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |

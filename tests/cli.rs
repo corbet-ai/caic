@@ -225,7 +225,7 @@ fn repository_fixtures_pass_every_rule() {
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
     // Two examples per message and per further pair, three zones and two secret rules.
-    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 39);
+    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 43);
     assert_eq!(report["failed"], 0);
 }
 
@@ -337,7 +337,7 @@ fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 35);
+    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 39);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     assert_eq!(report(&out)["checked"], 4);

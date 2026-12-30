@@ -99,6 +99,23 @@ fn job_request_rules() {
 }
 
 #[test]
+fn a_tier_may_be_left_out_or_empty() {
+    let empty = changed("job-request", |v| v["tier"] = json!(""));
+    assert!(accepts("job-request", &empty));
+    let absent = changed("job-request", |v| remove(v, "", "tier"));
+    assert!(accepts("job-request", &absent));
+}
+
+#[test]
+fn a_reason_is_one_line_with_something_in_it() {
+    let with = |reason: &str| changed("result.reason", |v| v["reason"] = json!(reason));
+    assert!(accepts("result", &with("x")));
+    for reason in ["", " ", " x", "x ", "x\ny", "x\r\ny", "x\n"] {
+        assert!(!accepts("result", &with(reason)), "{reason:?}");
+    }
+}
+
+#[test]
 fn a_completed_result_says_what_ran() {
     for field in ["maker", "model", "session_id", "output", "usage"] {
         let value = changed("result", |v| remove(v, "", field));
