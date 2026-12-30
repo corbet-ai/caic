@@ -56,13 +56,15 @@ attempt than the request itself is not tested.
 
 Work is not always in a repository. With `repository` the `workspace` is required.
 Without a checkout a build or a review carries `inputs`: the files the model is given
-besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words).
-An empty list says that the brief is all; leaving out both `workspace` and `inputs` is
-refused, except for a plan. The `path` of an input is relative to the directory of the
-brief and stays below it by its spelling; whoever opens it still has to look at links.
-It has one spelling only (no `.`, `..`, `//` or `/` at the end), so that two paths can
-be compared as text. The `zone` of the request covers the inputs. A job without `want`
-has one output, whose `media_type` the result may name.
+besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words). An
+empty list says that the brief is all; leaving out both `workspace` and `inputs` is
+refused, except for a plan. An order for a kind that works on a picture, sound or a film
+is refused when none comes along: its model would say something all the same. The `path`
+of an input is relative to the directory of the brief and stays below it by its
+spelling; whoever opens it still has to look at links. It has one spelling only (no `.`,
+`..`, `//` or `/` at the end), so that two paths can be compared as text. The `zone` of
+the request covers the inputs. A job without `want` has one output, whose `media_type`
+the result may name.
 
 Pictures, sound and film are ordered with `want`: the accepted `media_types`, the
 `count`, and what applies of `aspect`, `min_width`, `width`, `height`, `seconds`,
