@@ -87,6 +87,11 @@ that missed a wish it names every wish missed, with what was measured and what w
 (`aspect: 864x1152, wanted 4:5`). It is in the words of `cai`: nothing the model or its
 program wrote is repeated, so it can be shown and stored like any other field.
 
+`no_offer` says that nobody took the order, and nothing was spent. Whether the same order may be
+taken later is said by `failure_class`: `quota` (what could do it is used up or busy) and
+`transport` (what is left of it could not be read) pass by themselves, and `retry_after` says when
+to come back; with `none` nobody can do the order as it stands.
+
 `usage.cost` is what the job cost on top of a plan already paid: `null` (nothing
 reported) or `{"amount":"<decimal>","currency":"<ISO>"}`, never a number. An `amount`
 of `"0"` means it was free.
@@ -105,7 +110,7 @@ given here.
 | 5 | Are `kind`, `exclude_makers` and `exclude_sessions` optional when there is no wish and nothing to exclude? (`tier` is settled, see above.) | required, may be empty |
 | 6 | What are the field names of `workspace`, where it is given? Does "tip is empty for a build" mean an empty string or no field? What is the tip of a plan? | `path`, `base`, `tip` (see 18); build: `""`; plan: any string |
 | 7 | Which of `maker`, `model`, `session_id`, `output`/`outputs`, `usage` exist when `execution` is not `completed`? | required only when `completed` (`output` or `outputs`) |
-| 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `no_offer` and `cancelled`? Is `retry_after` only for `quota`? | not constrained |
+| 8 | Must `failure_class` be `none` when `completed`, and may it be `none` otherwise? What is it for `cancelled`? (For `no_offer` it is settled, see above.) | not constrained |
 | 9 | What are the field names and types of the tokens inside `usage`? (`cost` is settled, see above.) | any; the example follows the run journal (`tokens_in`, `tokens_out`, `tokens_cached`) |
 | 10 | "There is no landed, fixed or good" in a result, yet unknown fields are kept: is a result carrying one refused? | accepted |
 | 11 | May `review` and `check` be absent, as for an attempt that failed before them? What does the outcome of a review or plan attempt say about landing? | both optional, as in `caie`; always exactly one of commit or reason |
