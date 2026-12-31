@@ -509,6 +509,27 @@ fn an_input_path_has_one_spelling_and_stays_below_the_directory_of_the_brief() {
 }
 
 #[test]
+fn a_recording_may_come_with_its_language() {
+    let request = validator(SCHEMAS[0].1).unwrap();
+    for (language, accepted) in [
+        ("de", true),
+        ("de-CH", true),
+        ("German", false),
+        ("", false),
+    ] {
+        let input = serde_json::json!({
+            "path": "talk.mp3",
+            "sha256": "0".repeat(64),
+            "media_type": "audio/mpeg",
+            "role": "input",
+            "language": language,
+        });
+        let example = example_with("job-request.inputs.good.json", "/inputs/0", input);
+        assert_eq!(request.is_valid(&example), accepted, "{language:?}");
+    }
+}
+
+#[test]
 fn a_cost_is_an_amount_with_its_currency_or_null() {
     let result = validator(SCHEMAS[2].1).unwrap();
     for (cost, accepted) in [

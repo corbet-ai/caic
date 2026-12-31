@@ -86,7 +86,12 @@
           },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "media_type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9!#$&^_.+-]*/[a-z0-9][a-z0-9!#$&^_.+-]*$" },
-          "role": { "description": "What the file is for, in the sender's own words.", "type": "string", "minLength": 1 }
+          "role": { "description": "What the file is for, in the sender's own words.", "type": "string", "minLength": 1 },
+          "language": {
+            "description": "What is spoken in a recording, as a BCP 47 tag. Absent: whoever writes it down has to guess.",
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
+          }
         }
       }
     },

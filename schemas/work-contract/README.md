@@ -56,7 +56,9 @@ attempt than the request itself is not tested.
 
 Work is not always in a repository. With `repository` the `workspace` is required.
 Without a checkout a build or a review carries `inputs`: the files the model is given
-besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words). An
+besides the brief, each with `path`, `sha256`, `media_type` and `role` (free words), and
+a recording that is to be written down with its `language` (not to be confused with the
+one in `want`, which is that of the sound to be made). An
 empty list says that the brief is all; leaving out both `workspace` and `inputs` is
 refused, except for a plan. An order for a kind that works on a picture, sound or a film
 is refused when none comes along: its model would say something all the same. The `path`
