@@ -21,6 +21,12 @@ fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures")
 }
 
+/// How many examples of messages there are.
+fn examples() -> usize {
+    let folder = fixtures().join("work-contract");
+    std::fs::read_dir(folder).unwrap().count()
+}
+
 /// A writable copy of the repository's family directory.
 fn copy_of_fixtures() -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
@@ -224,8 +230,8 @@ fn repository_fixtures_pass_every_rule() {
     let report = report(&out);
     assert_eq!(report["schema_version"], 1);
     assert_eq!(report["ok"], true);
-    // Two examples per message and per further pair, three zones and two secret rules.
-    assert_eq!(report["checked"], 2 * SCHEMAS.len() + 43);
+    // No example is passed over; besides them three zones and two secret rules.
+    assert_eq!(report["checked"], examples() + 3 + 2);
     assert_eq!(report["failed"], 0);
 }
 
@@ -337,7 +343,7 @@ fn letter_selects_rules_and_an_unknown_letter_checks_nothing() {
     let dir = dir.to_str().unwrap();
     let out = caic(&["check", "--family-dir", dir, "--letter", "cai", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
-    assert_eq!(report(&out)["checked"], 2 * SCHEMAS.len() + 39);
+    assert_eq!(report(&out)["checked"], examples() + 1);
     let out = caic(&["check", "--family-dir", dir, "--letter=caiz", "--json"]);
     assert_eq!(out.status.code(), Some(0), "{out:?}");
     assert_eq!(report(&out)["checked"], 4);

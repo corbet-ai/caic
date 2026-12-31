@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "request_id": "req-0001",
+  "order_id": "ord-0001",
+  "slice_id": "slc-0001",
+  "item_id": "att-0001",
+  "step": "build",
+  "kind": "text-to-speech",
+  "tier": "standard",
+  "wait": "now-any-tier",
+  "zone": "private",
+  "exclude_makers": [],
+  "exclude_sessions": [],
+  "brief": {
+    "path": "briefs/slc-0001.md",
+    "sha256": "25f7586263ec4aa877abb111e1fb3699c2445871e571dcf4984c00faac1cc54c"
+  },
+  "inputs": [],
+  "model": "example-model",
+  "want": {
+    "media_types": [
+      "audio/flac",
+      "audio/wav"
+    ],
+    "count": 1,
+    "language": "de-CH",
+    "speakers": {
+      "Anna": "voice-a",
+      "Ben": "voice-b"
+    },
+    "manner": "calm and friendly"
+  }
+}

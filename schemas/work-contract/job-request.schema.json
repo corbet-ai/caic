@@ -135,8 +135,22 @@
           "type": "string",
           "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$"
         },
-        "voice": { "type": "string", "minLength": 1 }
-      }
+        "voice": { "description": "Who speaks or sings, by the name the offer has for them.", "type": "string", "minLength": 1 },
+        "speakers": {
+          "description": "In place of voice, for a talk: everybody by the name the text calls them, with their voice. Every turn of the brief begins with its speaker and a colon.",
+          "type": "object",
+          "minProperties": 2,
+          "propertyNames": { "minLength": 1 },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "manner": {
+          "description": "How a text is spoken, in a few words. Not in the brief: every word of that one is heard.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "dependentSchemas": { "speakers": { "properties": { "voice": false } } }
     },
     "workspace": {
       "description": "The checkout the work happens in. Required when repository is given.",

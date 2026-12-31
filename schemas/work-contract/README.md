@@ -70,15 +70,18 @@ the result may name.
 
 Pictures, sound and film are ordered with `want`: the accepted `media_types`, the
 `count`, and what applies of `aspect`, `min_width`, `width`, `height`, `seconds`,
-`tempo`, `sound`, `language` and `voice`. Without it an order for such a kind is refused:
-the words of its model would pass for the picture. The description of the work is the `brief`;
-other files come as `inputs`, with roles such as `reference`, `mask`, `first-frame`,
-`last-frame`, `source` or `lyrics`. A wish no offer can meet gives `no_offer`. Where a
-model takes a wish in words only, the finished file is checked against it as far as it
-can be measured; a file that misses it is a failed attempt, not a success with a
-remark. The files come back in `outputs`, each with its size and SHA-256. `model` asks
-for exactly that model. The failure class `refused` says that the vendor's filter
-turned the content down.
+`tempo`, `sound`, `language`, `voice`, `speakers` and `manner`. Without it an order
+for such a kind is refused: the words of its model would pass for the picture. The
+description of the work is the `brief`; other files come as `inputs`, with roles such
+as `reference`, `mask`, `first-frame`, `last-frame`, `source` or `lyrics`. A wish no
+offer can meet gives `no_offer`. Where a model takes a wish in words only, the
+finished file is checked against it as far as it can be measured; a file that misses
+it is a failed attempt, not a success with a remark. A text that is to be spoken is
+the `brief` itself, and every word of it is heard: how it is to sound goes into
+`manner`, who speaks into `voice`, or for a talk into `speakers`, where every turn of
+the text begins with its speaker and a colon. The files come back in `outputs`, each
+with its size and SHA-256. `model` asks for exactly that model. The failure class
+`refused` says that the vendor's filter turned the content down.
 
 `tier` may be absent or empty: then the default tier of the kind counts, as if it had
 been named.
