@@ -3,7 +3,7 @@
  * not decide. For a page and for a server; one file without imports, so that either can take it as it is.
  *
  * The steps judge by established rules and services; how strict they are is said by the app. See README.md.
- * Closed (UNLICENSED), unlike the rest of this repository.
+ * SPDX-License-Identifier: LGPL-3.0-only WITH LGPL-3.0-linking-exception
  */
 
 /**

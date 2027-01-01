@@ -10,8 +10,9 @@ The less is refused the better, and how strict it is belongs to the app.
 | `cnsr-rude.js`, 640 KB | servers, and pages that load it late | one more step: rude words, judged by the Rust side as WebAssembly |
 | the crate `cnsr` | Rust programs, in the browser too | rude words, and whether a name may be taken |
 
-Both JavaScript files are without imports and lie in the release `cnsr-v…`. Take a copy and note the version. Until 0.1.1 the
-name was `cmod`.
+Both JavaScript files are without imports and lie in the release `cnsr-v…`. Take a copy and note the version.
+Until 0.1.1 the name was `cmod`. Whoever passes `cnsr-rude.js` on, a public page included, passes `cnsr-third-party-v….txt` on
+with it: the licence texts of the free libraries inside.
 
 ## JavaScript
 
@@ -84,7 +85,8 @@ const entry = await takedown({ key: markKey, text, number: 7, reason: "names a p
 
 The entry does not hold the text, only a mark of it, by which `takenDown` refuses the same text when it comes again. The mark is a
 hash with a key of the app, so the list tells nobody what was in it. Case, blanks, punctuation and emoji do not count; other
-words make another text. Keep the key: with another one the old marks find nothing. An app that must not keep such a list
+words make another text. A demand is about the words, so the app should also take down what else it holds with the same mark.
+Keep the key: with another one the old marks find nothing. An app that must not keep such a list
 takes `mark` alone, or nothing of it. Write no name into `reason` or `reference`.
 
 ## Rust

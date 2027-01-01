@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The files of a release, made by the release run (`cidr release build`; the tests ran on the commit). For caic: one static x86_64
 # Linux executable (musl, linked by the toolchain's own rust-lld), named caic-v<version>-x86_64-unknown-linux-musl. The crate
-# has no C or TLS dependencies, so no musl C compiler is needed. For cnsr: its two JavaScript files. The version and the output
+# has no C or TLS dependencies, so no musl C compiler is needed. For cnsr: its two JavaScript files and the licence texts. The version and the output
 # directory come from the release run; promotion adds SHA256SUMS.
 set -euo pipefail
 umask 022
@@ -48,6 +48,7 @@ if [ "$CIDR_RELEASE_PROGRAM" = cnsr ]; then
   rude="$CIDR_RELEASE_DIR/cnsr-rude-v${CIDR_RELEASE_VERSION}.js"
   bash cnsr/build.sh "$rude"
   install -m 0644 cnsr/cnsr.js "$CIDR_RELEASE_DIR/cnsr-v${CIDR_RELEASE_VERSION}.js"
+  node cnsr/third-party.mjs "$CIDR_RELEASE_DIR/cnsr-third-party-v${CIDR_RELEASE_VERSION}.txt"
   # Inside the JavaScript a path would hide in base64, so the WebAssembly is looked at before.
   if grep -a -q -E "$work|$cargo_home|$sysroot" "$CARGO_TARGET_DIR/$target/wasm/cnsr.wasm"; then echo "a build path is left in cnsr" >&2; exit 1; fi
   node --check "$rude"

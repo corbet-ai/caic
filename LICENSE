@@ -5,5 +5,3 @@ LICENSES/LGPL-3.0-linking-exception.txt. Per-file declarations are in
 REUSE.toml.
 
 Copyright 2026 Julian Y. Richard Corbet
-
-This does not cover the folder cnsr/, which is closed (UNLICENSED).

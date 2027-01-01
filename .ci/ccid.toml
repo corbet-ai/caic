@@ -22,6 +22,7 @@ commands = [
   ["cargo", "clippy", "--package", "cnsr", "--target", "wasm32-unknown-unknown", "--locked", "--", "-D", "warnings"],
   ["bash", "cnsr/build.sh", "target/cnsr-rude.js"],
   ["node", "--test", "cnsr/cnsr.test.js", "cnsr/rude.test.js"],
+  ["node", "cnsr/third-party.mjs", "target/cnsr-third-party.txt"],
 ]
 
 [jobs.verify]

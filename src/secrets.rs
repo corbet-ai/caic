@@ -157,7 +157,7 @@ mod tests {
         let shapes = RegexSet::new(SHAPES).unwrap();
         for text in [
             r#"token_env = "OPENAI_API_KEY""#,
-            r#"holder = { sops_path = { path = "knowledge/secrets/forge.yml" } }"#,
+            r#"holder = { sops_path = { path = "secrets/example.yml" } }"#,
             r#""tip": "2222222222222222222222222222222222222222""#,
             "https://git.corbet.ch/corbet-ai/caic.git",
             "https://user:${TOKEN}@host/path",

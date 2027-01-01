@@ -83,5 +83,4 @@ executable, cut on demand; none has been released.
 
 ## Licences
 
-`LGPL-3.0-only WITH LGPL-3.0-linking-exception`. See [LICENSE](LICENSE). The folder `cnsr/` is not
-covered by it: `cnsr` is closed (`UNLICENSED`).
+`LGPL-3.0-only WITH LGPL-3.0-linking-exception`. See [LICENSE](LICENSE).

@@ -4,8 +4,7 @@ version = "0.2.1"
 edition = "2024"
 description = "cnsr: what rude words a text holds, and whether a name may be taken; for Rust programs and, as WebAssembly, for JavaScript"
 repository = "https://git.corbet.ch/corbet-ai/caic"
-# Closed, unlike the rest of this repository (the owner, 2027-01-01). Versions up to 0.2.0 went out under the LGPL.
-license = "UNLICENSED"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
 publish = false
 
 [dependencies]
