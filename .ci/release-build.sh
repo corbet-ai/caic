@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The files of a release, made by the release run (`cidr release build`; the tests ran on the commit). For caic: one static x86_64
 # Linux executable (musl, linked by the toolchain's own rust-lld), named caic-v<version>-x86_64-unknown-linux-musl. The crate
-# has no C or TLS dependencies, so no musl C compiler is needed. For cmod: its two JavaScript files. The version and the output
+# has no C or TLS dependencies, so no musl C compiler is needed. For cnsr: its two JavaScript files. The version and the output
 # directory come from the release run; promotion adds SHA256SUMS.
 set -euo pipefail
 umask 022
@@ -11,7 +11,7 @@ umask 022
 # cidr hands one program per build (`CIDR_RELEASE_PROGRAM` is that program's name in .ci/release.toml); only it is built.
 case "$CIDR_RELEASE_PROGRAM" in
   caic) target=x86_64-unknown-linux-musl; manifest=Cargo.toml ;;
-  cmod) target=wasm32-unknown-unknown; manifest=cmod/Cargo.toml ;;
+  cnsr) target=wasm32-unknown-unknown; manifest=cnsr/Cargo.toml ;;
   *) echo "CIDR_RELEASE_PROGRAM=$CIDR_RELEASE_PROGRAM names no released program" >&2; exit 1 ;;
 esac
 root=$(git rev-parse --show-toplevel)
@@ -43,13 +43,13 @@ export CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C linker-flavor=ld.lld
 grep -q "^version = \"$CIDR_RELEASE_VERSION\"$" "$work/$manifest" || { echo "$manifest does not say version $CIDR_RELEASE_VERSION" >&2; exit 1; }
 rustc -vV >&2
 
-if [ "$CIDR_RELEASE_PROGRAM" = cmod ]; then
+if [ "$CIDR_RELEASE_PROGRAM" = cnsr ]; then
   export CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="${remap[*]}"
-  rude="$CIDR_RELEASE_DIR/cmod-rude-v${CIDR_RELEASE_VERSION}.js"
-  bash cmod/build.sh "$rude"
-  install -m 0644 cmod/cmod.js "$CIDR_RELEASE_DIR/cmod-v${CIDR_RELEASE_VERSION}.js"
+  rude="$CIDR_RELEASE_DIR/cnsr-rude-v${CIDR_RELEASE_VERSION}.js"
+  bash cnsr/build.sh "$rude"
+  install -m 0644 cnsr/cnsr.js "$CIDR_RELEASE_DIR/cnsr-v${CIDR_RELEASE_VERSION}.js"
   # Inside the JavaScript a path would hide in base64, so the WebAssembly is looked at before.
-  if grep -a -q -E "$work|$cargo_home|$sysroot" "$CARGO_TARGET_DIR/$target/wasm/cmod.wasm"; then echo "a build path is left in cmod" >&2; exit 1; fi
+  if grep -a -q -E "$work|$cargo_home|$sysroot" "$CARGO_TARGET_DIR/$target/wasm/cnsr.wasm"; then echo "a build path is left in cnsr" >&2; exit 1; fi
   node --check "$rude"
   exit 0
 fi

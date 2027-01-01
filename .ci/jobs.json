@@ -2,14 +2,14 @@
   "schema": 1,
   "generator": "ccid render v1",
   "tool_revision": "",
-  "manifest_sha256": "a29dc0b7d6ac2b464737a2f2b7a9814a28277a8b48b18045ae6570a7c7abd3f4",
+  "manifest_sha256": "4c9f620c5fef0d2d356b0eee29e268d7393ec0b309deecb5eb32c233bcb0f380",
   "jobs": {
     "verify": {
       "job": "verify",
       "scheduler": "forgejo",
       "checks": [
         "caic-rust",
-        "cmod",
+        "cnsr",
         "portable-paths"
       ],
       "workflow": "ci",

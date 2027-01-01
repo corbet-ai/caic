@@ -1,5 +1,5 @@
 /**
- * A step for cmod: rude words, judged by the library `rustrict` in WebAssembly. Costs no call and no key, but 650 KB, so a page
+ * A step for cnsr: rude words, judged by the library `rustrict` in WebAssembly. Costs no call and no key, but 650 KB, so a page
  * loads it only when somebody begins to write. It starts with the first text.
  *
  * Made by build.sh, which puts the WebAssembly in the place marked below. See README.md.
@@ -25,7 +25,7 @@ async function start() {
 export function rude({ refuse }) {
   const unknown = refuse.filter((category) => !RUDE.includes(category));
   // A misspelt category would let through for ever what it was meant to stop.
-  if (unknown.length || !refuse.length) throw new Error(`cmod: refuse needs some of ${RUDE.join(", ")}; unknown: ${unknown.join(", ") || "none"}`);
+  if (unknown.length || !refuse.length) throw new Error(`cnsr: refuse needs some of ${RUDE.join(", ")}; unknown: ${unknown.join(", ") || "none"}`);
   const bits = refuse.reduce((sum, category) => sum | 1 << RUDE.indexOf(category), 0);
   return {
     name: "rude",

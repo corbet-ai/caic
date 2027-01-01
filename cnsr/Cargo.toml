@@ -1,8 +1,8 @@
 [package]
-name = "cmod"
-version = "0.1.1"
+name = "cnsr"
+version = "0.2.0"
 edition = "2024"
-description = "cmod: what rude words a text holds, and whether a name may be taken; for Rust programs and, as WebAssembly, for JavaScript"
+description = "cnsr: what rude words a text holds, and whether a name may be taken; for Rust programs and, as WebAssembly, for JavaScript"
 repository = "https://git.corbet.ch/corbet-ai/caic"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
 publish = false

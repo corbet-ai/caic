@@ -13,21 +13,21 @@ commands = [
   ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
 ]
 
-# Moderation in JavaScript (cmod/), for pages and for scripts at the edge, with the Rust side as WebAssembly. No test asks a
+# What does not pass, in JavaScript (cnsr/), for pages and for scripts at the edge, with the Rust side as WebAssembly. No test asks a
 # service.
-[checks.cmod]
+[checks.cnsr]
 kind = "commands"
 cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["node", "--version"]]
 commands = [
-  ["cargo", "clippy", "--package", "cmod", "--target", "wasm32-unknown-unknown", "--locked", "--", "-D", "warnings"],
-  ["bash", "cmod/build.sh", "target/cmod-rude.js"],
-  ["node", "--test", "cmod/cmod.test.js", "cmod/rude.test.js"],
+  ["cargo", "clippy", "--package", "cnsr", "--target", "wasm32-unknown-unknown", "--locked", "--", "-D", "warnings"],
+  ["bash", "cnsr/build.sh", "target/cnsr-rude.js"],
+  ["node", "--test", "cnsr/cnsr.test.js", "cnsr/rude.test.js"],
 ]
 
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["caic-rust", "cmod"]
+checks = ["caic-rust", "cnsr"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
 

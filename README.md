@@ -12,8 +12,8 @@ Rules exist for three things: secret material in any file, the
 [`caiz`](https://git.corbet.ch/corbet-ai/caiz). Checks of the other letters'
 files are not built yet.
 
-[`cmod/`](cmod/README.md) asks the same of texts that strangers write: does this pass? It is moderation in steps,
-in JavaScript and as a Rust crate, and has nothing to do with the command below.
+[`cnsr/`](cnsr/README.md) asks the same of texts that strangers write: does this pass? It works in
+steps, in JavaScript and as a Rust crate, and has nothing to do with the command below.
 
 ## Command
 
@@ -74,7 +74,7 @@ nothing else, and needs no network.
 cargo fmt --all -- --check
 cargo test --locked --workspace --all-targets
 cargo clippy --workspace --all-targets --locked -- -D warnings
-bash cmod/build.sh target/cmod-rude.js && node --test cmod/cmod.test.js cmod/rude.test.js
+bash cnsr/build.sh target/cnsr-rude.js && node --test cnsr/cnsr.test.js cnsr/rude.test.js
 ```
 
 CI is declared in `.ci/ccid.toml` and rendered to `.forgejo/workflows/`. The

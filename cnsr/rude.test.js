@@ -1,10 +1,10 @@
-// The step for rude words, as it is delivered. First: bash cmod/build.sh target/cmod-rude.js
+// The step for rude words, as it is delivered. First: bash cnsr/build.sh target/cnsr-rude.js
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rude } from "../target/cmod-rude.js";
-import { moderate } from "./cmod.js";
+import { rude } from "../target/cnsr-rude.js";
+import { censor } from "./cnsr.js";
 
-const ask = (text, refuse) => moderate(text, [rude({ refuse })]);
+const ask = (text, refuse) => censor(text, [rude({ refuse })]);
 
 test("JavaScript gets the verdicts of the Rust side", async () => {
   const against = ["offensive", "mean"];

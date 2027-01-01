@@ -1,5 +1,5 @@
 [workspace]
-members = ["cmod"]
+members = ["cnsr"]
 
 [package]
 name = "caic"
@@ -33,7 +33,7 @@ unsafe_code = "forbid"
 [lints.clippy]
 all = { level = "warn", priority = -1 }
 
-# cmod as WebAssembly: loaded over the network and started often, so small counts for more than fast.
+# cnsr as WebAssembly: loaded over the network and started often, so small counts for more than fast.
 [profile.wasm]
 inherits = "release"
 opt-level = "z"

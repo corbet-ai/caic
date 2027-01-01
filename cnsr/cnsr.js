@@ -1,5 +1,5 @@
 /**
- * cmod: does this text pass? Several steps in a row, the cheapest first, and a dearer one only for what the cheaper ones could
+ * cnsr: does this text pass? Several steps in a row, the cheapest first, and a dearer one only for what the cheaper ones could
  * not decide. For a page and for a server; one file without imports, so that either can take it as it is.
  *
  * The steps judge by established rules and services; how strict they are is said by the app. See README.md.
@@ -17,7 +17,7 @@
  * and "fine" is only ever said by a step. Is the answer "unsure", the app decides; with the reason "unavailable" a step
  * could not be asked, and asking again later may help.
  */
-export async function moderate(text, steps) {
+export async function censor(text, steps) {
   let unavailable = false;
   for (const { name, check } of steps) {
     let said;
@@ -77,12 +77,14 @@ const KINDS = {
  * The text goes to OpenAI.
  *
  * `refuse` names the kinds of harm that do not pass (the keys of KINDS); the first one found is the reason. Whatever else the
- * service notices passes, because it also marks a text that merely speaks of death, war or illness.
+ * service notices passes, because it also marks a text that merely speaks of death, war or illness. A kind is found when the
+ * service says so, or, as `{ kind: "insult", from: 0.7 }`, when its score is at least that high: for a kind it marks too easily.
  */
 export function openai({ key, refuse, fetch = globalThis.fetch }) {
-  const unknown = refuse.filter((kind) => !Object.hasOwn(KINDS, kind));
+  const wanted = refuse.map((one) => (typeof one === "string" ? { kind: one } : one));
+  const wrong = wanted.filter(({ kind, from }) => !Object.hasOwn(KINDS, kind) || (from !== undefined && !(from > 0 && from <= 1)));
   // A misspelt kind would let through for ever what it was meant to stop.
-  if (unknown.length || !refuse.length) throw new Error(`cmod: refuse needs some of ${Object.keys(KINDS).join(", ")}; unknown: ${unknown.join(", ") || "none"}`);
+  if (wrong.length || !wanted.length) throw new Error(`cnsr: refuse needs some of ${Object.keys(KINDS).join(", ")}, with from above 0 and up to 1 if at all; wrong: ${JSON.stringify(wrong)}`);
   return {
     name: "openai",
     async check(text) {
@@ -93,14 +95,49 @@ export function openai({ key, refuse, fetch = globalThis.fetch }) {
         signal: AbortSignal.timeout(10_000), // an answer takes well under a second; this ends a call that hangs
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const { categories } = (await response.json()).results[0];
-      const found = (category) => {
+      const { categories, category_scores: scores } = (await response.json()).results[0];
+      const hit = wanted.find(({ kind, from }) => KINDS[kind]((category) => {
+        const value = (from === undefined ? categories : scores)[category];
         // Absent is not "no": the service has changed its words, and nobody has looked at this.
-        if (categories[category] === undefined) throw new Error("category missing");
-        return categories[category];
-      };
-      const reason = refuse.find((kind) => KINDS[kind](found));
-      return reason ? { verdict: "refused", reason } : { verdict: "fine" };
+        if (value === undefined) throw new Error("category missing");
+        return from === undefined ? value : value >= from;
+      }));
+      return hit ? { verdict: "refused", reason: hit.kind } : { verdict: "fine" };
     },
+  };
+}
+
+/**
+ * Stands for a text without telling it: a keyed hash, so that a list of what was taken down gives nothing away, not even to
+ * somebody who guesses. Letters and digits count, not case, blanks, marks or emoji; otherwise one more full stop brings the
+ * text back. A lost or changed key makes every mark made before it worthless.
+ */
+export async function mark(key, text) {
+  if (!key) throw new Error("cnsr: a mark needs a key");
+  const same = text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, "") || text; // a text of emoji alone stays whole
+  const bytes = (value) => new TextEncoder().encode(value);
+  const secret = await crypto.subtle.importKey("raw", bytes(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const hash = await crypto.subtle.sign("HMAC", secret, bytes(same));
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * What an operator keeps of a text taken down on a legal demand: that it was done, when and why, and nothing of what it said.
+ * The app stores it, and what taking down does is the app's as well. `number` is the app's own for the text.
+ */
+export async function takedown({ key, text, number, reason, reference }) {
+  // Without a demand that can be named this would be a way to remove what somebody dislikes.
+  for (const [what, value] of Object.entries({ number, reason, reference })) {
+    if (!String(value ?? "").trim()) throw new Error(`cnsr: a takedown needs the ${what}`);
+  }
+  return { number, date: new Date().toISOString().slice(0, 10), reason, reference, mark: await mark(key, text) };
+}
+
+/** Refuses a text that was taken down. `has(mark)` is the app's look into its own list. On a server alone, because of the key. */
+export function takenDown({ key, has }) {
+  if (!key) throw new Error("cnsr: takenDown needs a key");
+  return {
+    name: "takedown",
+    check: async (text) => ((await has(await mark(key, text))) ? { verdict: "refused", reason: "taken-down" } : { verdict: "unsure" }),
   };
 }
