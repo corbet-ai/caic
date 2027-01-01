@@ -3,7 +3,7 @@
  * loads it only when somebody begins to write. It starts with the first text.
  *
  * Made by build.sh, which puts the WebAssembly in the place marked below. See README.md.
- * SPDX-License-Identifier: LGPL-3.0-only WITH LGPL-3.0-linking-exception
+ * Closed (UNLICENSED), unlike the rest of this repository.
  */
 
 const WASM = "@WASM@";
