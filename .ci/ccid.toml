@@ -13,10 +13,16 @@ commands = [
   ["cargo", "clippy", "--all-targets", "--locked", "--", "-D", "warnings"],
 ]
 
+# Moderation in JavaScript (cmod/), for pages and for scripts at the edge. No test asks a service.
+[checks.cmod]
+kind = "commands"
+cache_tools = [["node", "--version"]]
+commands = [["node", "--test", "cmod/cmod.test.js"]]
+
 [jobs.verify]
 scheduler = "forgejo"
 runs_on = "linux"
-checks = ["caic-rust"]
+checks = ["caic-rust", "cmod"]
 workflow = "ci"
 command = ["ccid:run-declared-checks"]
 

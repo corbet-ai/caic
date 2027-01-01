@@ -12,6 +12,9 @@ Rules exist for three things: secret material in any file, the
 [`caiz`](https://git.corbet.ch/corbet-ai/caiz). Checks of the other letters'
 files are not built yet.
 
+[`cmod/`](cmod/README.md) asks the same of texts that strangers write: does this pass? It is moderation in steps, one
+JavaScript file for a page and a server, and has nothing to do with the command below.
+
 ## Command
 
 ```sh
@@ -71,6 +74,7 @@ nothing else, and needs no network.
 cargo fmt --all -- --check
 cargo test --locked --all-targets
 cargo clippy --all-targets --locked -- -D warnings
+node --test cmod/cmod.test.js
 ```
 
 CI is declared in `.ci/ccid.toml` and rendered to `.forgejo/workflows/`. The
