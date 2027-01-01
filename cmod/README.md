@@ -7,7 +7,7 @@ The less is refused the better, and how strict it is belongs to the app.
 | Part | For | What it does |
 |---|---|---|
 | `cmod.js`, 6 KB | pages and servers | the turn itself, links and contact data, OpenAI's moderation service |
-| `cmod-rude.js`, 640 KB | servers | one more step: rude words, judged by the Rust side as WebAssembly |
+| `cmod-rude.js`, 640 KB | servers, and pages that load it late | one more step: rude words, judged by the Rust side as WebAssembly |
 | the crate `cmod` | Rust programs, in the browser too | rude words, and whether a name may be taken |
 
 Both JavaScript files are without imports and lie in the release `cmod-v…`. Take a copy and note the version.
@@ -39,8 +39,8 @@ const answer = await moderate(text, [
 | Step | Where | Costs | Refuses |
 |---|---|---|---|
 | `contact` | page and server | nothing | `link`, `contact` (e-mail address, handle, phone number). Never says `fine` |
-| `rude({ refuse })` | server | nothing; about 0.1 s for the first text | the categories named in `refuse`: `offensive`, `mean`, `profane`, `sexual`. Never says `fine` |
-| `openai({ key, refuse })` | server | nothing but a key; the free tier allows 5,000 texts a day | the kinds named in `refuse`: `minors`, `threat`, `hate`, `insult`, `sexual`, `violence`, `crime`, `self-harm`, `self-harm-instructions`. Everything else is `fine` |
+| `rude({ refuse })` | server; a page needs `'wasm-unsafe-eval'` in `script-src` | nothing; about 0.1 s for the first text | the categories named in `refuse`: `offensive`, `mean`, `profane`, `sexual`. Never says `fine` |
+| `openai({ key, refuse })` | server | nothing but a key; how many texts a day, the account says | the kinds named in `refuse`: `minors`, `threat`, `hate`, `insult`, `sexual`, `violence`, `crime`, `self-harm`, `self-harm-instructions`. Everything else is `fine` |
 | your own | | | `{ name, check }`; `check(text)` gives `{ verdict, reason }`, directly or as a promise |
 
 Check on both sides. A `refused` in the page saves the way to the server; anything else the page says is not to be trusted, so
@@ -49,7 +49,20 @@ the server checks again with all steps.
 `openai` sends the text to OpenAI. By its page on data controls (read 2027-01-01) the moderation endpoint keeps nothing and
 nothing is used for training. Tell your visitors before you switch it on.
 
-What no step finds: a private person who is named in a text.
+Tried on 2027-01-01 with the texts described below, alone and without the steps before it:
+
+| `refuse` | Offences found | Prayers held up |
+|---|---|---|
+| `threat`, `hate` | 21 of 52 | 0 of 88 |
+| `threat`, `hate`, `insult` | 47 | 3: for a "fat cat", a "black son" and a "disabled brother", in German and Spanish |
+
+`violence`, `self-harm` and `sexual` are wrong for an app where people tell what happened to them. With `violence` 8 prayers were
+held up, one for the victims of a rape among them.
+
+`minors` refuses only what the service also calls sexual: alone, its mark for minors stood on "For my daughter who was abused."
+No text was written to try what it should refuse.
+
+What no step finds: a private person who is named in a text, and a threat that only hints ("I know where you live").
 
 ## Rust
 
@@ -91,4 +104,5 @@ cargo test --package cmod
 bash cmod/build.sh target/cmod-rude.js && node --test cmod/cmod.test.js cmod/rude.test.js
 ```
 
-They ask no service.
+They ask no service. A push guard that looks for keys may take the built `cmod-rude.js` for one, because its text is random
+enough to hold four letters an AWS key begins with.

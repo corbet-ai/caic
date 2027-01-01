@@ -1,6 +1,6 @@
 /**
- * A step for cmod: rude words, judged by the library `rustrict` in WebAssembly. Costs no call and no key, but 650 KB, so it
- * belongs on a server rather than in a page. It starts with the first text.
+ * A step for cmod: rude words, judged by the library `rustrict` in WebAssembly. Costs no call and no key, but 650 KB, so a page
+ * loads it only when somebody begins to write. It starts with the first text.
  *
  * Made by build.sh, which puts the WebAssembly in the place marked below. See README.md.
  * SPDX-License-Identifier: LGPL-3.0-only WITH LGPL-3.0-linking-exception

@@ -52,8 +52,10 @@ const ask = (refuse, s) => moderate("the text", [openai({ key: "not-a-key", refu
 test("the app says what does not pass, everything else the service marks does", async () => {
   const strict = ["minors", "threat", "hate"];
   assert.deepEqual(await ask(strict, service([])), { verdict: "fine", reason: null, by: "openai" });
-  // A text about war or suicide is marked by the service too.
-  assert.equal((await ask(strict, service(["violence", "self-harm", "self-harm/intent", "harassment"]))).verdict, "fine");
+  // A text about war, suicide or an abused child is marked by the service too.
+  for (const found of [["violence", "self-harm", "self-harm/intent", "harassment"], ["sexual/minors", "violence"]]) {
+    assert.equal((await ask(strict, service(found))).verdict, "fine");
+  }
   for (const [found, reason] of [[["sexual", "sexual/minors"], "minors"], [["harassment/threatening"], "threat"], [["hate", "hate/threatening"], "threat"], [["hate"], "hate"]]) {
     assert.deepEqual(await ask(strict, service(found)), { verdict: "refused", reason, by: "openai" });
   }

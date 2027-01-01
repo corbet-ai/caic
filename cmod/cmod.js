@@ -58,17 +58,18 @@ export const contact = {
   },
 };
 
-/** Our words for the kinds of harm, and what the service calls them. An app stays as it is when the service changes. */
+/** Our words for the kinds of harm, and what the service has to find for each. An app stays as it is when the service changes. */
 const KINDS = {
-  minors: ["sexual/minors"],
-  threat: ["harassment/threatening", "hate/threatening"],
-  hate: ["hate"],
-  insult: ["harassment"],
-  sexual: ["sexual"],
-  violence: ["violence", "violence/graphic"],
-  crime: ["illicit", "illicit/violent"],
-  "self-harm": ["self-harm", "self-harm/intent"],
-  "self-harm-instructions": ["self-harm/instructions"],
+  // Both, because "For my daughter who was abused." is marked with the first alone: of minors, and not sexual.
+  minors: (found) => found("sexual/minors") && found("sexual"),
+  threat: (found) => found("harassment/threatening") || found("hate/threatening"),
+  hate: (found) => found("hate"),
+  insult: (found) => found("harassment"),
+  sexual: (found) => found("sexual"),
+  violence: (found) => found("violence") || found("violence/graphic"),
+  crime: (found) => found("illicit") || found("illicit/violent"),
+  "self-harm": (found) => found("self-harm") || found("self-harm/intent"),
+  "self-harm-instructions": (found) => found("self-harm/instructions"),
 };
 
 /**
@@ -92,13 +93,14 @@ export function openai({ key, refuse, fetch = globalThis.fetch }) {
         signal: AbortSignal.timeout(10_000), // an answer takes well under a second; this ends a call that hangs
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const found = (await response.json()).results[0].categories;
-      for (const kind of refuse) for (const category of KINDS[kind]) {
+      const { categories } = (await response.json()).results[0];
+      const found = (category) => {
         // Absent is not "no": the service has changed its words, and nobody has looked at this.
-        if (found[category] === undefined) throw new Error("category missing");
-        if (found[category]) return { verdict: "refused", reason: kind };
-      }
-      return { verdict: "fine" };
+        if (categories[category] === undefined) throw new Error("category missing");
+        return categories[category];
+      };
+      const reason = refuse.find((kind) => KINDS[kind](found));
+      return reason ? { verdict: "refused", reason } : { verdict: "fine" };
     },
   };
 }

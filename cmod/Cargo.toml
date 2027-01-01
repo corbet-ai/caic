@@ -1,6 +1,6 @@
 [package]
 name = "cmod"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "cmod: what rude words a text holds, and whether a name may be taken; for Rust programs and, as WebAssembly, for JavaScript"
 repository = "https://git.corbet.ch/corbet-ai/caic"
