@@ -1,0 +1,22 @@
+[package]
+name = "cmod"
+version = "0.1.0"
+edition = "2024"
+description = "cmod: what rude words a text holds, and whether a name may be taken; for Rust programs and, as WebAssembly, for JavaScript"
+repository = "https://git.corbet.ch/corbet-ai/caic"
+license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
+publish = false
+
+[dependencies]
+# Pinned: see LIBRARIES in src/lib.rs.
+precis-profiles = "=0.2.0"
+rustrict = { version = "=0.7.42", default-features = false, features = ["censor"] }
+serde = { version = "1.0.230", features = ["derive"] }
+unicode-security = "=0.1.4"
+
+[lints.rust]
+# `deny`, not `forbid`: src/wasm.rs has to export its functions under their own names, which counts as unsafe.
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

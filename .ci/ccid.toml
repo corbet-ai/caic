@@ -9,15 +9,20 @@ kind = "commands"
 cache_tools = [["rustc", "-vV"], ["cargo", "--version"]]
 commands = [
   ["cargo", "fmt", "--all", "--", "--check"],
-  ["cargo", "test", "--locked", "--all-targets"],
-  ["cargo", "clippy", "--all-targets", "--locked", "--", "-D", "warnings"],
+  ["cargo", "test", "--locked", "--workspace", "--all-targets"],
+  ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"],
 ]
 
-# Moderation in JavaScript (cmod/), for pages and for scripts at the edge. No test asks a service.
+# Moderation in JavaScript (cmod/), for pages and for scripts at the edge, with the Rust side as WebAssembly. No test asks a
+# service.
 [checks.cmod]
 kind = "commands"
-cache_tools = [["node", "--version"]]
-commands = [["node", "--test", "cmod/cmod.test.js"]]
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["node", "--version"]]
+commands = [
+  ["cargo", "clippy", "--package", "cmod", "--target", "wasm32-unknown-unknown", "--locked", "--", "-D", "warnings"],
+  ["bash", "cmod/build.sh", "target/cmod-rude.js"],
+  ["node", "--test", "cmod/cmod.test.js", "cmod/rude.test.js"],
+]
 
 [jobs.verify]
 scheduler = "forgejo"

@@ -10,3 +10,15 @@ build = ["ccid", "check", "--repo", ".", "--check", "release-build"]
 
 [program.artifacts]
 linux-x86_64 = ["caic-v{version}-x86_64-unknown-linux-musl"]
+
+# Two JavaScript files for any system; a platform has to be named, and it is the one that builds them.
+[[program]]
+name = "cmod"
+kind = "binary"
+product = true
+version = "cmod/Cargo.toml"
+platforms = ["linux-x86_64"]
+build = ["ccid", "check", "--repo", ".", "--check", "release-build"]
+
+[program.artifacts]
+linux-x86_64 = ["cmod-v{version}.js", "cmod-rude-v{version}.js"]
