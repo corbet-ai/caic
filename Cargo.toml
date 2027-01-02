@@ -16,7 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 anyhow = "1.0.105"
-caiz = { git = "https://git.corbet.ch/corbet-ai/caiz.git", rev = "28369f87ff17aae1a62d4c4ef5c8d13fc88c6806", version = "0.1.0" }
+caiz = { git = "https://git.corbet.ch/corbet-ai/caiz.git", rev = "9e1798147d811bf42412ae7f77d1d9eb13b73224", version = "0.1.0" }
 # No default features: schemas are built in, so nothing is ever resolved over HTTP or from disk.
 jsonschema = { version = "0.68.0", default-features = false }
 regex = "1.12"
